@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Misi Pradita Matematika</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: pelatih matematika yang tegas dan jelas — satu bab, satu misi.
+   IDEA: papan instrumen kokpit: setiap bab satu "indikator" dengan jarum progres.
+   PICTURE: peta 15 bab berupa deret indikator bernilai, lalu ruang ujian CBT sebagai alat kerja.
+   COLOUR & TYPE: kobalt seragam sekolah, putih, oranye sinyal; Barlow Condensed + Barlow.
+   LAYOUT: pita kobalt penuh dengan navigasi, lalu satu tampilan per hash (beranda, bab-N, simulasi). */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fc,#0b1230);--card:light-dark(#fff,#131c42);--ink:light-dark(#121a3a,#e9edfb);--mut:light-dark(#5a6488,#9aa5cc);--line:light-dark(#dde3f3,#26305e);--co:#1d3fb8;--co2:light-dark(#e7ecff,#1b2758);--coT:light-dark(#1d3fb8,#8ea6ff);--acc:#ff5a36;--ok:#12a06a;--rg:#f0a000}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:clamp(28px,4vw,40px)}h3{font-size:22px}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.mut{color:var(--mut)}.small{font-size:14px}.hide{display:none!important}
+button,input{font:inherit;font-size:16px}
+.btn{min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.pri{background:var(--co);border-color:var(--co);color:#fff}.btn.acc{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.mx{display:inline-grid;vertical-align:middle;border-left:2px solid currentColor;border-right:2px solid currentColor;border-radius:6px;padding:2px 6px;margin:2px 3px;column-gap:10px;font-variant-numeric:tabular-nums;line-height:1.3;text-align:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--co);color:#fff;padding:18px max(5vw,16px) 0}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px}
+.brand h1{font-size:clamp(30px,4.5vw,46px)}.brand p{margin:4px 0 14px;opacity:.85;font-size:15px}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;color:#fff;text-decoration:none;font-weight:600;padding:12px 16px;border-radius:10px 10px 0 0;opacity:.85}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+@media(max-width:600px){nav a{padding:12px 10px;font-size:15px}}
+</style>
+<header class="top"><div class="wrap">
+  <div class="brand"><h1>Misi Pradita · Matematika</h1><p>15 bab materi, latihan per bab, dan simulasi bertimer</p></div>
+  <nav id="nav"><a href="#beranda" data-v="beranda">Peta bab</a><a href="#bab-1" data-v="bab">Belajar bab</a><a href="#simulasi" data-v="simulasi">Simulasi</a></nav>
+</div></header>
+
+<style>
+.stat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:22px}
+.stat .card b{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:clamp(30px,4vw,42px);display:block;line-height:1;color:var(--coT)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.gauge{display:flex;gap:14px;align-items:center;text-decoration:none;color:var(--ink)}
+.gauge:hover{border-color:var(--co)}
+.dial{flex:none;width:64px;height:64px}
+.gauge h3{font-size:19px;overflow-wrap:anywhere}.gauge p{margin:2px 0 0}
+.lvl{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--co2);color:var(--coT);margin-top:4px}
+.lvl.sma{background:color-mix(in srgb,var(--acc) 16%,var(--card));color:var(--acc)}
+@media(max-width:700px){.stat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<main id="v-beranda" class="band"><div class="wrap">
+  <div class="stat">
+    <div class="card"><b id="sBab">0/15</b><span class="small mut">bab sudah dikuasai (≥ 80%)</span></div>
+    <div class="card"><b id="sAvg">—</b><span class="small mut">rata-rata nilai uji bab</span></div>
+    <div class="card"><b id="sSim">—</b><span class="small mut">nilai simulasi terakhir</span></div>
+    <div class="card"><b>230</b><span class="small mut">soal orisinal + pembahasan</span></div>
+  </div>
+  <h2 style="margin-bottom:6px">Peta 15 bab</h2>
+  <p class="mut" style="margin-top:0">Lingkaran menunjukkan nilai terbaik uji bab. Urutan bab mengikuti cakupan e-book persiapan, ditambah bab geometri dari kisi-kisi resmi. Label oranye = materi setingkat SMA (di atas kisi-kisi resmi, tapi muncul di bank soal persiapan).</p>
+  <div class="grid" id="babGrid"></div>
+  <section class="card" style="margin-top:22px"><h3>Cara pakai yang disarankan</h3>
+    <ol style="margin:10px 0 0;padding-left:20px"><li>Baca ringkasan materi satu bab, lalu kerjakan <b>Latihan</b> (pembahasan langsung muncul).</li><li>Setelah paham, kerjakan <b>Uji bab</b> (20 menit). Target ≥ 80% sebelum pindah bab.</li><li>Setiap selesai 5 bab, kerjakan satu <b>Simulasi</b> 40 soal / 90 menit tanpa kalkulator.</li><li>Ulangi bab yang muncul di daftar "perlu diulang" pada hasil simulasi.</li></ol></section>
+</div></main>
+
+<style>
+.bhead{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:end;margin-bottom:16px}
+.bnav{display:flex;gap:8px;flex-wrap:wrap}
+.mat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.mat h4{margin:0 0 6px;font-size:14px;color:var(--mut);font-weight:600}.mat ul{margin:0;padding-left:20px}
+.rumus{font-family:ui-monospace,Menlo,monospace;font-size:15px;background:var(--co2);padding:12px 14px;border-radius:10px;overflow-x:auto}.rumus div{white-space:pre-wrap;margin:2px 0}
+.trap{border-left:4px solid var(--acc);padding:8px 14px;margin-top:14px}
+.modes{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 0}
+@media(max-width:760px){.mat{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main id="v-bab" class="band hide"><div class="wrap">
+  <div id="babInfo"></div>
+  <section id="babQuiz" style="margin-top:20px"></section>
+</div></main>
+
+<style>
+.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+.pick h3{font-size:26px}.pick p{margin:6px 0 14px}
+@media(max-width:860px){.pick{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main id="v-simulasi" class="band hide"><div class="wrap">
+  <section id="simPick">
+    <h2>Simulasi tes akademik</h2>
+    <p class="mut">40 soal pilihan ganda · 90 menit · tanpa kalkulator · tanda Yakin/Ragu seperti CBT asli. Pembahasan dan analisis per bab muncul setelah dikumpulkan. Siapkan kertas buram.</p>
+    <div class="pick" id="simCards"></div>
+    <section class="card" style="margin-top:22px"><h3>Riwayat</h3><div id="hist" class="small" style="margin-top:10px"></div></section>
+  </section>
+  <section id="simQuiz"></section>
+</div></main>
+
+<style>
+.cbt{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:18px}
+.cbar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:14px}
+.timer{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;font-size:32px;font-variant-numeric:tabular-nums;color:var(--coT)}.timer.low{color:var(--acc)}
+.qtxt{font-size:17.5px;margin:4px 0 14px}.qtopic{font-size:14px;color:var(--mut)}
+.choice{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:12px 14px;margin-bottom:8px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer;min-height:48px;font-size:16px}
+.choice b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line);font-size:14px}
+.choice.sel{border-color:var(--co)}.choice.sel b{background:var(--co);border-color:var(--co);color:#fff}
+.choice.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--card))}.choice.wrong{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.choice:disabled{cursor:default;color:var(--ink)}
+.sure{display:flex;gap:16px;flex-wrap:wrap;margin:10px 0}.sure label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}.sure input{width:20px;height:20px}
+.navq{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.navq button{min-height:42px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;cursor:pointer}
+.navq .ans{background:var(--co);border-color:var(--co);color:#fff}.navq .rag{background:var(--rg);border-color:var(--rg);color:#1a1200}.navq .cur{outline:3px solid var(--acc);outline-offset:1px}
+.navq .ok{background:var(--ok);border-color:var(--ok);color:#fff}.navq .no{background:var(--acc);border-color:var(--acc);color:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;color:var(--mut);margin:10px 0}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.expl{margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--co2);font-size:15.5px}
+.score{display:flex;flex-wrap:wrap;gap:24px;align-items:center}.score .big{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;font-size:clamp(56px,10vw,88px);line-height:1;color:var(--coT)}
+.bars{display:grid;gap:8px;margin-top:10px}.bar{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 3.5em;gap:8px;align-items:center;font-size:14px}
+.bar .tr{height:12px;border-radius:6px;background:var(--co2)}.bar i{display:block;height:100%;border-radius:6px;background:var(--co)}.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.ritem{border-top:1px solid var(--line);padding:14px 0}
+.dlg{position:fixed;inset:0;background:rgb(5 10 30/.55);display:grid;place-items:center;padding:16px;z-index:9}.dlg .card{max-width:440px}
+@media(max-width:860px){.cbt{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.bar{grid-template-columns:minmax(0,1fr) 3em}.bar .tr{grid-column:1/-1;grid-row:2}}
+</style>
+<div class="dlg hide" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="card"><h3 id="dlgT"></h3><p id="dlgP"></p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="dlgNo" type="button">Kembali</button><button class="btn pri" id="dlgYes" type="button">Ya</button></div></div></div>
+
+<footer class="band small mut"><div class="wrap">Website latihan mandiri untuk persiapan Tes Akademik SMA Pradita Dirgantara. Semua soal dan pembahasan disusun sendiri (orisinal) mengikuti cakupan kisi-kisi resmi dan bab-bab bank soal persiapan; bukan soal tes asli. Progres tersimpan di browser perangkat ini.</div></footer>
+
+<script>
+/* Misi Pradita · Matematika — 15 bab. Urutan bab mengikuti cakupan e-book persiapan + kisi-kisi resmi.
+   Semua soal orisinal. Notasi matriks: ⟦a,b;c,d⟧ (baris dipisah titik koma). */
+window.BAB = [
+{id:1, nama:"Eksponen", lvl:"SMP–SMA", k:["aⁿ = a × a × … × a (n faktor). a⁰ = 1, a⁻ⁿ = 1/aⁿ, a^(m/n) = ⁿ√aᵐ.","Selalu samakan basis dulu: 4 = 2², 8 = 2³, 27 = 3³, 125 = 5³.","Persamaan bentuk a^(px) + a^x + c = 0: misalkan y = aˣ sehingga jadi persamaan kuadrat.","Pertidaksamaan: basis a > 1 → tanda tetap; 0 < a < 1 → tanda dibalik."],
+ r:["aᵐ·aⁿ = aᵐ⁺ⁿ   aᵐ : aⁿ = aᵐ⁻ⁿ   (aᵐ)ⁿ = aᵐⁿ","(ab)ⁿ = aⁿbⁿ   (a/b)ⁿ = aⁿ/bⁿ","a^f(x) = a^g(x) ⇔ f(x) = g(x)","a^f(x) = 1 ⇔ f(x) = 0"], j:"Faktorkan pangkat terkecil: 2²⁰²³ + 2²⁰²¹ = 2²⁰²¹(4 + 1). Jangan menghitung bilangan besar.",
+ soal:[
+  {q:"Nilai dari (27^(2/3) × 16^(3/4)) : 8^(1/3) adalah …", o:["18","24","36","48","72"], a:2, p:"27^(2/3) = 9, 16^(3/4) = 8, 8^(1/3) = 2. Jadi 9 × 8 : 2 = 36."},
+  {q:"Bentuk sederhana dari (a⁻²b³)² : (a³b⁻¹)⁻¹ adalah …", o:["b⁵/a","ab⁵","b⁷/a⁷","a⁷b⁵","b⁵/a⁷"], a:0, p:"(a⁻²b³)² = a⁻⁴b⁶. (a³b⁻¹)⁻¹ = a⁻³b. Hasil bagi = a⁻⁴⁻⁽⁻³⁾ b⁶⁻¹ = a⁻¹b⁵ = b⁵/a."},
+  {q:"Nilai x yang memenuhi 3^(2x − 1) = 1/27 adalah …", o:["−2","−1","0","1","2"], a:1, p:"1/27 = 3⁻³ → 2x − 1 = −3 → x = −1."},
+  {q:"Jumlah semua nilai x yang memenuhi 4ˣ − 3·2^(x+1) + 8 = 0 adalah …", o:["1","2","3","4","6"], a:2, p:"Misal y = 2ˣ: y² − 6y + 8 = 0 → y = 2 atau 4 → x = 1 atau 2. Jumlah = 3."},
+  {en:true, q:"If 2ᵃ = 3 and 3ᵇ = 8, what is the value of ab?", o:["2","3","4","6","8"], a:1, p:"2^(ab) = (2ᵃ)ᵇ = 3ᵇ = 8 = 2³ → ab = 3."},
+  {q:"Nilai x yang memenuhi 5^(x+1) + 5ˣ = 150 adalah …", o:["1","2","3","4","5"], a:1, p:"5ˣ(5 + 1) = 150 → 5ˣ = 25 → x = 2."},
+  {q:"Penyelesaian pertidaksamaan (1/2)^(x − 3) > 8 adalah …", o:["x < 0","x > 0","x < 6","x > 6","x < −6"], a:0, p:"(1/2)^(x−3) = 2^(3−x) > 2³ → 3 − x > 3 → x < 0."},
+  {q:"Jika 9ˣ = 4, nilai 3⁻ˣ adalah …", o:["−2","1/4","1/2","2","4"], a:2, p:"9ˣ = (3ˣ)² = 4 → 3ˣ = 2 → 3⁻ˣ = 1/2."},
+  {q:"Diketahui f(x) = 2ˣ. Nilai f(a + 2) : f(a − 1) adalah …", o:["2","4","6","8","16"], a:3, p:"2^(a+2) : 2^(a−1) = 2³ = 8 (tidak bergantung pada a)."},
+  {en:true, q:"Simplify (2²⁰²³ + 2²⁰²¹) / (2²⁰²² − 2²⁰²⁰).", o:["2","5/2","3","10/3","4"], a:3, p:"Faktorkan 2²⁰²⁰: pembilang 2²⁰²⁰(8 + 2) = 10·2²⁰²⁰, penyebut 2²⁰²⁰(4 − 1) = 3·2²⁰²⁰. Hasil 10/3."}
+ ]},
+{id:2, nama:"Bentuk akar", lvl:"SMP", k:["Sederhanakan dengan faktor kuadrat sempurna: √72 = √(36·2) = 6√2.","Hanya akar sejenis yang bisa dijumlahkan: 3√2 + 5√2 = 8√2.","Merasionalkan: kalikan sekawan, (√a − √b)(√a + √b) = a − b.","√(a + b ± 2√(ab)) = √a ± √b (a > b)."],
+ r:["√a·√b = √(ab)","a/√b = a√b/b","c/(√a − √b) = c(√a + √b)/(a − b)"], j:"Untuk membandingkan akar berbeda pangkat (√2, ∛3), pangkatkan semua ke KPK indeksnya.",
+ soal:[
+  {q:"Hasil dari 2√50 − √18 + √8 adalah …", o:["7√2","8√2","9√2","10√2","11√2"], a:2, p:"2√50 = 10√2, √18 = 3√2, √8 = 2√2. 10 − 3 + 2 = 9 → 9√2."},
+  {q:"Hasil dari (√5 + √3)(√5 − √3) adalah …", o:["2","8","2√15","√2","5 − √3"], a:0, p:"(a + b)(a − b) = a² − b² = 5 − 3 = 2."},
+  {q:"Bentuk rasional dari 4/(√7 − √3) adalah …", o:["√7 − √3","√7 + √3","2(√7 + √3)","(√7 + √3)/2","4(√7 + √3)"], a:1, p:"4(√7 + √3)/(7 − 3) = √7 + √3."},
+  {q:"Bentuk sederhana dari √(11 + 2√30) adalah …", o:["√6 + √5","√10 + 1","√15 + √2","√11 + √30","2√6 + √5"], a:0, p:"Cari a + b = 11 dan ab = 30 → 6 dan 5. Jadi √6 + √5."},
+  {en:true, q:"What is the value of √0.0081 + √0.0049?", o:["0.016","0.13","0.16","0.17","1.6"], a:2, p:"√0,0081 = 0,09 dan √0,0049 = 0,07. Jumlah 0,16."},
+  {q:"Hasil dari (2√3 + √2)² adalah …", o:["14","14 + 2√6","14 + 4√6","12 + 4√6","10 + 4√6"], a:2, p:"(2√3)² + 2·2√3·√2 + (√2)² = 12 + 4√6 + 2 = 14 + 4√6."},
+  {q:"Jika a = 3 + 2√2, nilai a + 1/a adalah …", o:["3","4√2","6","6 + 4√2","9"], a:2, p:"1/a = 1/(3 + 2√2) = (3 − 2√2)/(9 − 8) = 3 − 2√2. a + 1/a = 6."},
+  {q:"Urutan bilangan √2, ∛3, dan ⁶√10 dari yang terkecil adalah …", o:["√2, ∛3, ⁶√10","∛3, √2, ⁶√10","⁶√10, √2, ∛3","√2, ⁶√10, ∛3","⁶√10, ∛3, √2"], a:0, p:"Pangkatkan 6: (√2)⁶ = 8, (∛3)⁶ = 9, (⁶√10)⁶ = 10. Jadi √2 < ∛3 < ⁶√10."},
+  {q:"Bentuk sederhana dari (√3 − 1)/(√3 + 1) adalah …", o:["2 − √3","2 + √3","√3 − 1","1 − √3","(√3 − 1)/2"], a:0, p:"Kalikan (√3 − 1): (√3 − 1)²/(3 − 1) = (4 − 2√3)/2 = 2 − √3."},
+  {en:true, q:"A square has an area of 72 cm². What is the length of its diagonal?", o:["6√2 cm","12 cm","6 cm","12√2 cm","36 cm"], a:1, p:"Sisi = √72 = 6√2. Diagonal = sisi × √2 = 6√2 × √2 = 12 cm."}
+ ]},
+{id:3, nama:"Logaritma", lvl:"SMA kelas X", k:["ᵃlog b = c ⇔ aᶜ = b (a > 0, a ≠ 1, b > 0).","Logaritma adalah kebalikan dari eksponen.","Syarat numerus selalu positif — cek kembali jawaban persamaan logaritma!"],
+ r:["ᵃlog(bc) = ᵃlog b + ᵃlog c","ᵃlog(b/c) = ᵃlog b − ᵃlog c","ᵃlog bⁿ = n·ᵃlog b","ᵃlog b · ᵇlog c = ᵃlog c","^(aᵐ)log bⁿ = (n/m)·ᵃlog b","a^(ᵃlog b) = b"], j:"Pertidaksamaan logaritma: tulis dua syarat — numerus > 0 dan hasil perbandingan.",
+ soal:[
+  {q:"Nilai dari ²log 8 + ³log 81 − ⁵log 25 adalah …", o:["3","4","5","6","9"], a:2, p:"²log 8 = 3, ³log 81 = 4, ⁵log 25 = 2. 3 + 4 − 2 = 5."},
+  {q:"Jika log 2 = 0,301 dan log 3 = 0,477, nilai log 12 adalah …", o:["0,778","1,079","1,255","0,903","1,380"], a:1, p:"log 12 = log(2²·3) = 2(0,301) + 0,477 = 1,079."},
+  {q:"Nilai dari ²log 3 · ³log 5 · ⁵log 16 adalah …", o:["2","3","4","8","16"], a:2, p:"Sifat berantai: ²log 3 · ³log 5 · ⁵log 16 = ²log 16 = 4."},
+  {q:"Nilai x yang memenuhi ²log(x + 3) + ²log(x − 3) = 4 adalah …", o:["−5","3","4","5","−5 atau 5"], a:3, p:"²log(x² − 9) = 4 → x² − 9 = 16 → x = ±5. Syarat x − 3 > 0, jadi hanya x = 5."},
+  {en:true, q:"If log x = 2 and log y = 3, what is log(x²/y)?", o:["−1","0","1","4","7"], a:2, p:"log(x²/y) = 2 log x − log y = 4 − 3 = 1."},
+  {q:"Nilai dari ³log 54 + ³log 6 − ³log 4 adalah …", o:["2","3","4","5","6"], a:2, p:"³log(54 × 6 : 4) = ³log 81 = 4."},
+  {q:"Nilai ⁴log 8 adalah …", o:["1/2","2/3","3/2","2","3"], a:2, p:"⁴log 8 = ^(2²)log 2³ = 3/2."},
+  {q:"Jika ²log 3 = a, nilai ⁸log 9 adalah …", o:["2a","3a/2","2a/3","a/3","6a"], a:2, p:"⁸log 9 = ^(2³)log 3² = (2/3)·²log 3 = 2a/3."},
+  {q:"Nilai dari 5^(⁵log 7 + 1) adalah …", o:["8","12","35","36","49"], a:2, p:"5^(⁵log 7) × 5¹ = 7 × 5 = 35."},
+  {q:"Penyelesaian ²log(x − 1) < 3 adalah …", o:["x < 9","1 < x < 9","x > 1","1 < x < 8","x < 7"], a:1, p:"Syarat numerus x − 1 > 0 → x > 1. Lalu x − 1 < 2³ = 8 → x < 9. Gabungan: 1 < x < 9."}
+ ]},
+{id:4, nama:"Persamaan kuadrat", lvl:"SMP kelas IX", k:["Bentuk umum ax² + bx + c = 0. Cara: faktorisasi, melengkapkan kuadrat, rumus abc.","Diskriminan D = b² − 4ac: D > 0 dua akar real berbeda, D = 0 kembar, D < 0 tidak real.","Menyusun persamaan baru: x² − (jumlah akar)x + (hasil kali akar) = 0."],
+ r:["x₁ + x₂ = −b/a   x₁·x₂ = c/a","x₁² + x₂² = (x₁ + x₂)² − 2x₁x₂","(x₁ − x₂)² = (x₁ + x₂)² − 4x₁x₂","1/x₁ + 1/x₂ = (x₁ + x₂)/(x₁x₂)","x = (−b ± √D)/2a"], j:"Soal ‘akar yang satu dua kali akar lainnya’: tulis α dan 2α, lalu pakai rumus jumlah akar.",
+ soal:[
+  {q:"Himpunan penyelesaian x² − 5x + 6 = 0 adalah …", o:["{−2, −3}","{2, 3}","{1, 6}","{−1, 6}","{−2, 3}"], a:1, p:"(x − 2)(x − 3) = 0 → x = 2 atau 3."},
+  {q:"x₁ dan x₂ akar-akar 2x² − 6x − 5 = 0. Nilai x₁² + x₂² adalah …", o:["4","9","11","14","19"], a:3, p:"x₁ + x₂ = 3, x₁x₂ = −5/2. x₁² + x₂² = 9 − 2(−5/2) = 14."},
+  {en:true, q:"For which positive value of k does x² + kx + 9 = 0 have two equal roots?", o:["3","6","9","12","18"], a:1, p:"Akar kembar → D = k² − 36 = 0 → k = 6 (positif)."},
+  {q:"Persamaan kuadrat baru yang akar-akarnya 2 lebih besar dari akar-akar x² − 3x + 1 = 0 adalah …", o:["x² − 7x + 11 = 0","x² − 5x + 3 = 0","x² + 7x + 11 = 0","x² − 7x + 7 = 0","x² − 5x + 11 = 0"], a:0, p:"Jumlah baru = 3 + 4 = 7. Hasil kali baru = αβ + 2(α + β) + 4 = 1 + 6 + 4 = 11. Jadi x² − 7x + 11 = 0."},
+  {q:"Agar x² + (m − 2)x + 4 = 0 mempunyai dua akar real berbeda, nilai m adalah …", o:["−2 < m < 6","m < −2 atau m > 6","m > 6","m < −6 atau m > 2","−6 < m < 2"], a:1, p:"D > 0: (m − 2)² − 16 > 0 → m − 2 > 4 atau m − 2 < −4 → m > 6 atau m < −2."},
+  {q:"Jika x₁ dan x₂ akar-akar x² − 4x + 2 = 0, nilai 1/x₁ + 1/x₂ adalah …", o:["1/2","1","2","4","8"], a:2, p:"(x₁ + x₂)/(x₁x₂) = 4/2 = 2."},
+  {q:"Selisih akar-akar x² − 8x + c = 0 adalah 2. Nilai c adalah …", o:["12","14","15","16","17"], a:2, p:"(x₁ − x₂)² = 64 − 4c = 4 → c = 15. (Akarnya 3 dan 5.)"},
+  {en:true, q:"The product of two consecutive positive even numbers is 168. What is their sum?", o:["22","24","26","28","30"], a:2, p:"n(n + 2) = 168 → n = 12. Bilangannya 12 dan 14, jumlah 26."},
+  {q:"Salah satu akar x² − 9x + c = 0 dua kali akar yang lain. Nilai c adalah …", o:["9","12","18","20","27"], a:2, p:"α + 2α = 9 → α = 3, akar lain 6. c = 3 × 6 = 18."},
+  {q:"Luas persegi panjang 60 cm² dan panjangnya 7 cm lebih dari lebarnya. Keliling persegi panjang itu adalah …", o:["30 cm","32 cm","34 cm","36 cm","38 cm"], a:2, p:"l(l + 7) = 60 → l² + 7l − 60 = 0 → (l + 12)(l − 5) = 0 → l = 5, p = 12. Keliling = 2(17) = 34 cm."}
+ ]},
+{id:5, nama:"Fungsi kuadrat", lvl:"SMP kelas IX – SMA", k:["Grafik f(x) = ax² + bx + c berupa parabola: a > 0 terbuka ke atas, a < 0 ke bawah.","Titik puncak (−b/2a, −D/4a). Sumbu simetri x = −b/2a.","Definit positif (selalu positif): a > 0 dan D < 0."],
+ r:["Diketahui puncak (p, q): y = a(x − p)² + q","Diketahui titik potong sumbu x (x₁, 0), (x₂, 0): y = a(x − x₁)(x − x₂)","Nilai maks/min = −D/4a"], j:"Soal optimasi (luas maksimum, tinggi maksimum) = cari titik puncak.",
+ soal:[
+  {q:"Koordinat titik puncak grafik f(x) = x² − 6x + 5 adalah …", o:["(3, −4)","(−3, 4)","(3, 4)","(6, 5)","(−3, −4)"], a:0, p:"x = −b/2a = 3. f(3) = 9 − 18 + 5 = −4. Puncak (3, −4)."},
+  {q:"Nilai maksimum f(x) = −2x² + 8x + 1 adalah …", o:["1","5","8","9","17"], a:3, p:"x = −8/(−4) = 2. f(2) = −8 + 16 + 1 = 9."},
+  {q:"Persamaan sumbu simetri grafik f(x) = 3x² + 12x − 1 adalah …", o:["x = −4","x = −2","x = 2","x = 4","x = −1/3"], a:1, p:"x = −b/2a = −12/6 = −2."},
+  {en:true, q:"A parabola has vertex (1, −4) and passes through (3, 0). What is its equation?", o:["y = x² − 2x − 3","y = x² + 2x − 3","y = 2x² − 4x − 2","y = x² − 2x + 3","y = −x² + 2x − 3"], a:0, p:"y = a(x − 1)² − 4. Masukkan (3, 0): 4a − 4 = 0 → a = 1. y = x² − 2x − 3."},
+  {q:"Titik potong grafik f(x) = 2x² + x − 6 dengan sumbu x adalah …", o:["(3/2, 0) dan (−2, 0)","(−3/2, 0) dan (2, 0)","(3, 0) dan (−2, 0)","(1, 0) dan (−3, 0)","(6, 0) dan (−1, 0)"], a:0, p:"(2x − 3)(x + 2) = 0 → x = 3/2 atau x = −2."},
+  {q:"Agar f(x) = x² + 2x + k selalu bernilai positif untuk semua x, nilai k adalah …", o:["k < 1","k > 1","k > −1","k < −1","k = 1"], a:1, p:"Definit positif: a > 0 (terpenuhi) dan D < 0 → 4 − 4k < 0 → k > 1."},
+  {q:"Tinggi bola yang dilempar ke atas dinyatakan h(t) = 20t − 5t² (meter). Tinggi maksimum bola adalah …", o:["10 m","15 m","20 m","25 m","40 m"], a:2, p:"t = −20/(−10) = 2 s. h(2) = 40 − 20 = 20 m."},
+  {en:true, q:"The sum of two numbers is 20. What is the maximum possible value of their product?", o:["64","96","99","100","200"], a:3, p:"Hasil kali x(20 − x) maksimum di x = 10 → 10 × 10 = 100."},
+  {q:"Fungsi kuadrat yang grafiknya memotong sumbu x di (1, 0) dan (3, 0) serta memotong sumbu y di (0, 3) adalah …", o:["y = x² − 4x + 3","y = x² + 4x + 3","y = −x² + 4x − 3","y = 2x² − 8x + 6","y = x² − 3x + 3"], a:0, p:"y = a(x − 1)(x − 3). Di x = 0: 3a = 3 → a = 1. y = x² − 4x + 3."},
+  {q:"Pagar sepanjang 40 m dipakai untuk memagari kebun persegi panjang yang salah satu sisinya berupa tembok (tidak dipagari). Luas maksimum kebun adalah …", o:["100 m²","150 m²","200 m²","250 m²","400 m²"], a:2, p:"Misal lebar x: panjang = 40 − 2x. L = x(40 − 2x) maksimum di x = 10 → L = 10 × 20 = 200 m²."}
+ ]},
+{id:6, nama:"Fungsi, komposisi & invers", lvl:"SMP kelas VIII – SMA", k:["Fungsi: setiap anggota domain dipasangkan tepat satu anggota kodomain.","(f ∘ g)(x) = f(g(x)) — kerjakan g dulu, lalu f.","Invers: tukar x dan y, lalu nyatakan y dalam x."],
+ r:["f(x) = (ax + b)/(cx + d) → f⁻¹(x) = (−dx + b)/(cx − a)","(f ∘ g)⁻¹ = g⁻¹ ∘ f⁻¹","Domain √u: u ≥ 0; domain 1/u: u ≠ 0"], j:"Mencari f⁻¹(5) tidak perlu mencari rumus invers: selesaikan f(x) = 5.",
+ soal:[
+  {q:"Diketahui f(x) = 2x + 1 dan g(x) = x² − 3. Nilai (g ∘ f)(2) adalah …", o:["2","5","13","22","25"], a:3, p:"f(2) = 5. g(5) = 25 − 3 = 22."},
+  {q:"Jika f(x) = 3x − 2 dan g(x) = x + 4, maka (f ∘ g)(x) = …", o:["3x + 2","3x + 10","3x + 12","x + 2","3x − 6"], a:1, p:"f(x + 4) = 3(x + 4) − 2 = 3x + 10."},
+  {q:"Invers dari f(x) = (2x + 3)/(x − 1), x ≠ 1 adalah …", o:["(x + 3)/(x − 2)","(x − 3)/(x + 2)","(x + 3)/(2 − x)","(x − 1)/(2x + 3)","(3 − x)/(x − 2)"], a:0, p:"y(x − 1) = 2x + 3 → xy − 2x = y + 3 → x = (y + 3)/(y − 2). Jadi f⁻¹(x) = (x + 3)/(x − 2), x ≠ 2."},
+  {en:true, q:"If f(x) = 4x − 7, what is f⁻¹(5)?", o:["13","3","−2","1/2","12"], a:1, p:"f(x) = 5 → 4x − 7 = 5 → x = 3."},
+  {q:"Jika f(x + 1) = 2x + 5, nilai f(4) adalah …", o:["9","11","13","7","15"], a:1, p:"x + 1 = 4 → x = 3. f(4) = 2(3) + 5 = 11."},
+  {q:"Domain fungsi f(x) = √(6 − 2x) adalah …", o:["x ≥ 3","x ≤ 3","x ≤ −3","x ≥ −3","x < 3"], a:1, p:"6 − 2x ≥ 0 → x ≤ 3."},
+  {q:"Jika f(x) = x² + 1 dan g(x) = 2x − 3, maka (f ∘ g)(x) = …", o:["2x² − 1","4x² − 12x + 10","4x² + 10","4x² − 12x + 9","2x² + 1"], a:1, p:"(2x − 3)² + 1 = 4x² − 12x + 9 + 1 = 4x² − 12x + 10."},
+  {q:"Diketahui g(x) = 2x − 1 dan (f ∘ g)(x) = 6x + 1. Nilai f(2) adalah …", o:["7","8","10","12","13"], a:2, p:"g(x) = 2 → x = 3/2. f(2) = (f ∘ g)(3/2) = 6(3/2) + 1 = 10."},
+  {en:true, q:"Which set of ordered pairs represents a function?", o:["{(1, 2), (1, 3), (2, 4)}","{(1, 2), (2, 3), (3, 2)}","{(2, 1), (2, 2), (3, 3)}","{(0, 0), (0, 1), (1, 1)}","{(3, 1), (4, 2), (3, 5)}"], a:1, p:"Fungsi: setiap x muncul tepat sekali. Hanya {(1,2), (2,3), (3,2)} yang memenuhi; nilai y boleh sama."},
+  {q:"Diketahui f(x) = ax + b dengan a > 0 dan f(f(x)) = 4x + 9. Nilai f(1) adalah …", o:["3","4","5","6","7"], a:2, p:"f(f(x)) = a²x + ab + b = 4x + 9 → a = 2, 3b = 9 → b = 3. f(1) = 5."}
+ ]},
+{id:7, nama:"SPLDV, SPLTV & pertidaksamaan", lvl:"SMP kelas VIII – SMA", k:["Metode: eliminasi, substitusi, atau gabungan.","Pertidaksamaan kuadrat/pecahan: cari pembuat nol, gambar garis bilangan, uji tanda.","Nilai mutlak: |x| < a ⇔ −a < x < a; |x| > a ⇔ x < −a atau x > a."],
+ r:["Penyebut pertidaksamaan pecahan tidak boleh nol → pakai tanda < atau >, bukan ≤","Soal bilangan dua angka: nilai = 10a + b"], j:"Kalau ditanya kombinasi (misal x + y), coba jumlahkan atau kurangkan persamaan dulu.",
+ soal:[
+  {q:"Penyelesaian 2x + 3y = 12 dan x − y = 1 adalah x dan y. Nilai xy adalah …", o:["2","3","5","6","8"], a:3, p:"x = y + 1 → 2y + 2 + 3y = 12 → y = 2, x = 3. xy = 6."},
+  {q:"Diketahui x + y + z = 6, x − y + z = 2, dan x + y − z = 0. Nilai x + 2y + 3z adalah …", o:["10","12","14","16","18"], a:2, p:"Persamaan 1 − 2: 2y = 4 → y = 2. Persamaan 1 − 3: 2z = 6 → z = 3. x = 1. Jadi 1 + 4 + 9 = 14."},
+  {en:true, q:"2 pencils and 3 erasers cost Rp9,000, while 4 pencils and 1 eraser cost Rp8,000. What is the price of one eraser?", o:["Rp1,000","Rp1,500","Rp2,000","Rp2,500","Rp3,000"], a:2, p:"Kalikan persamaan pertama dengan 2: 4p + 6e = 18.000. Kurangi 4p + e = 8.000 → 5e = 10.000 → e = 2.000."},
+  {q:"Penyelesaian x² − x − 12 ≤ 0 adalah …", o:["−4 ≤ x ≤ 3","−3 ≤ x ≤ 4","x ≤ −3 atau x ≥ 4","x ≤ −4 atau x ≥ 3","3 ≤ x ≤ 4"], a:1, p:"(x − 4)(x + 3) ≤ 0 → nilai di antara akar: −3 ≤ x ≤ 4."},
+  {q:"Penyelesaian (x − 2)/(x + 3) ≥ 0 adalah …", o:["x ≤ −3 atau x ≥ 2","x < −3 atau x ≥ 2","−3 < x ≤ 2","−3 ≤ x ≤ 2","x ≥ 2"], a:1, p:"Pembuat nol x = 2 dan x = −3. Tanda positif di luar. x = −3 tidak boleh (penyebut nol) → x < −3 atau x ≥ 2."},
+  {q:"Penyelesaian |2x − 5| < 3 adalah …", o:["−1 < x < 4","1 < x < 4","x < 1 atau x > 4","1 < x < 8","−4 < x < 1"], a:1, p:"−3 < 2x − 5 < 3 → 2 < 2x < 8 → 1 < x < 4."},
+  {q:"Ani punya 14 lembar uang Rp5.000-an dan Rp10.000-an dengan total Rp95.000. Banyak lembar Rp10.000-an adalah …", o:["4","5","6","8","9"], a:1, p:"a + b = 14 dan 5a + 10b = 95 → a + 2b = 19 → b = 5."},
+  {en:true, q:"The sum of the digits of a two-digit number is 9. When the digits are reversed, the new number is 27 more than the original. What is the original number?", o:["27","36","45","54","63"], a:1, p:"a + b = 9, (10b + a) − (10a + b) = 27 → b − a = 3. Jadi a = 3, b = 6 → 36."},
+  {q:"Bilangan bulat terbesar yang memenuhi 3(x − 1) < 2x + 5 adalah …", o:["6","7","8","9","5"], a:1, p:"3x − 3 < 2x + 5 → x < 8. Bilangan bulat terbesar 7."},
+  {q:"Penyelesaian x² > 4x adalah …", o:["0 < x < 4","x < 0 atau x > 4","x > 4","x < −4 atau x > 0","x > 0"], a:1, p:"x² − 4x > 0 → x(x − 4) > 0 → x < 0 atau x > 4. (Jangan membagi dengan x!)"}
+ ]},
+{id:8, nama:"Persamaan garis & program linear", lvl:"SMP kelas VIII – SMA", k:["Gradien m = Δy/Δx. Garis ax + by + c = 0 → m = −a/b.","Sejajar: m sama. Tegak lurus: m₁·m₂ = −1.","Program linear: buat model, gambar daerah penyelesaian, uji titik pojok."],
+ r:["y − y₁ = m(x − x₁)","Melalui (a, 0) dan (0, b): x/a + y/b = 1","Jarak titik (p, q) ke ax + by + c = 0: |ap + bq + c|/√(a² + b²)"], j:"Nilai optimum selalu ada di titik pojok — hitung semuanya, jangan menebak.",
+ soal:[
+  {q:"Gradien garis 3x − 6y + 2 = 0 adalah …", o:["−2","−1/2","1/2","2","3"], a:2, p:"m = −a/b = −3/(−6) = 1/2."},
+  {q:"Persamaan garis melalui (2, 1) dan (4, 7) adalah …", o:["y = 3x − 5","y = 3x + 5","y = 2x − 3","y = −3x + 7","y = x − 1"], a:0, p:"m = (7 − 1)/(4 − 2) = 3. y − 1 = 3(x − 2) → y = 3x − 5."},
+  {q:"Persamaan garis melalui (2, 3) dan tegak lurus 2x + y = 4 adalah …", o:["x − 2y + 4 = 0","2x − y − 1 = 0","x + 2y − 8 = 0","x − 2y − 4 = 0","2x + y − 7 = 0"], a:0, p:"Gradien 2x + y = 4 adalah −2, jadi m = 1/2. y − 3 = ½(x − 2) → 2y − 6 = x − 2 → x − 2y + 4 = 0."},
+  {q:"Titik potong garis 2x − y = 3 dan x + y = 6 adalah …", o:["(2, 4)","(3, 3)","(4, 2)","(3, 2)","(1, 5)"], a:1, p:"Jumlahkan: 3x = 9 → x = 3, y = 3."},
+  {en:true, q:"What is the equation of the line passing through (0, 4) and (6, 0)?", o:["3x + 2y = 12","2x + 3y = 12","2x − 3y = 12","4x + 6y = 12","x + y = 10"], a:1, p:"x/6 + y/4 = 1 → kalikan 12: 2x + 3y = 12."},
+  {q:"Nilai maksimum f(x, y) = 3x + 2y pada daerah x + y ≤ 8, x + 2y ≤ 12, x ≥ 0, y ≥ 0 adalah …", o:["12","20","22","24","28"], a:3, p:"Titik pojok: (0,0) → 0; (8,0) → 24; (4,4) → 20; (0,6) → 12. Maksimum 24."},
+  {q:"Nilai minimum f(x, y) = 5x + 4y pada daerah x + y ≥ 6, 2x + y ≥ 8, x ≥ 0, y ≥ 0 adalah …", o:["24","26","30","32","36"], a:1, p:"Titik pojok: (0, 8) → 32; (2, 4) → 26; (6, 0) → 30. Minimum 26."},
+  {q:"Gudang hanya muat 30 karung. Pedagang membeli x karung beras (Rp400.000/karung) dan y karung gula (Rp300.000/karung) dengan modal Rp12.000.000. Model matematikanya adalah …", o:["x + y ≤ 30; 4x + 3y ≤ 120; x, y ≥ 0","x + y ≥ 30; 4x + 3y ≤ 120; x, y ≥ 0","x + y ≤ 30; 3x + 4y ≤ 120; x, y ≥ 0","x + y ≤ 30; 4x + 3y ≥ 120; x, y ≥ 0","x + y ≤ 120; 4x + 3y ≤ 30; x, y ≥ 0"], a:0, p:"Kapasitas: x + y ≤ 30. Modal: 400.000x + 300.000y ≤ 12.000.000 → 4x + 3y ≤ 120."},
+  {q:"Jarak titik (3, 4) ke garis 3x + 4y − 5 = 0 adalah …", o:["2","3","4","5","6"], a:2, p:"|3·3 + 4·4 − 5|/√(9 + 16) = 20/5 = 4."},
+  {en:true, q:"The lines y = (k + 1)x + 3 and y = 2x − 1 are parallel. What is k?", o:["−1","0","1","2","3"], a:2, p:"Sejajar → gradien sama: k + 1 = 2 → k = 1."}
+ ]},
+{id:9, nama:"Matriks", lvl:"SMA kelas XI", k:["Ordo m × n: m baris, n kolom. Perkalian AB: baris A × kolom B (kolom A = baris B).","Determinan ⟦a,b;c,d⟧ = ad − bc. Matriks singular jika determinan = 0 (tidak punya invers).","Invers ⟦a,b;c,d⟧ = 1/(ad − bc) · ⟦d,−b;−c,a⟧."],
+ r:["det(AB) = det A · det B","det(kA) = k²·det A (ordo 2×2)","AX = B → X = A⁻¹B;  XA = B → X = BA⁻¹","det(Aᵀ) = det A"], j:"Perkalian matriks tidak komutatif: AB ≠ BA. Perhatikan urutan saat mencari X.",
+ soal:[
+  {q:"Jika A = ⟦2,1;3,4⟧ dan B = ⟦1,0;−1,2⟧, maka AB = …", o:["⟦1,2;−1,8⟧","⟦2,0;−3,8⟧","⟦3,1;2,6⟧","⟦1,2;1,8⟧","⟦2,1;5,8⟧"], a:0, p:"Baris 1: (2·1 + 1·(−1), 2·0 + 1·2) = (1, 2). Baris 2: (3 − 4, 0 + 8) = (−1, 8)."},
+  {q:"Determinan matriks ⟦3,5;2,4⟧ adalah …", o:["−2","2","12","22","10"], a:1, p:"3·4 − 5·2 = 12 − 10 = 2."},
+  {q:"Invers matriks ⟦4,3;1,1⟧ adalah …", o:["⟦1,−3;−1,4⟧","⟦1,3;1,4⟧","⟦4,−3;−1,1⟧","⟦−1,3;1,−4⟧","⟦1,−1;−3,4⟧"], a:0, p:"det = 4 − 3 = 1. Invers = ⟦1,−3;−1,4⟧."},
+  {q:"Jika ⟦x+y,2;3,x−y⟧ = ⟦7,2;3,1⟧, nilai xy adalah …", o:["7","10","12","15","20"], a:2, p:"x + y = 7 dan x − y = 1 → x = 4, y = 3. xy = 12."},
+  {en:true, q:"The matrix ⟦2,k;3,6⟧ has no inverse. What is k?", o:["2","3","4","6","9"], a:2, p:"Tidak punya invers → det = 12 − 3k = 0 → k = 4."},
+  {q:"Jika A = ⟦1,2;3,4⟧, nilai det(Aᵀ) adalah …", o:["−2","2","−10","10","4"], a:0, p:"det(Aᵀ) = det A = 4 − 6 = −2."},
+  {q:"Jika A = ⟦1,2;0,3⟧ dan B = ⟦1,1;2,2⟧, maka 2A − B = …", o:["⟦1,3;−2,4⟧","⟦1,1;−2,4⟧","⟦0,3;2,4⟧","⟦1,3;2,4⟧","⟦3,5;2,8⟧"], a:0, p:"2A = ⟦2,4;0,6⟧. Dikurangi B: ⟦1,3;−2,4⟧."},
+  {q:"A matriks berordo 2 × 2 dengan det A = 3. Nilai det(2A) adalah …", o:["6","9","12","18","24"], a:2, p:"Untuk ordo 2 × 2: det(kA) = k² det A = 4 × 3 = 12."},
+  {q:"Matriks X yang memenuhi X·⟦1,2;0,1⟧ = ⟦3,8;1,5⟧ adalah …", o:["⟦3,2;1,3⟧","⟦3,14;1,7⟧","⟦1,2;3,4⟧","⟦3,−2;1,3⟧","⟦2,3;1,3⟧"], a:0, p:"X = B·A⁻¹ dengan A⁻¹ = ⟦1,−2;0,1⟧. Baris 1: (3, −6 + 8) = (3, 2). Baris 2: (1, −2 + 5) = (1, 3)."},
+  {en:true, q:"If A = ⟦1,1;0,1⟧, what is A³?", o:["⟦1,3;0,1⟧","⟦3,3;0,3⟧","⟦1,1;0,1⟧","⟦1,9;0,1⟧","⟦3,1;0,3⟧"], a:0, p:"A² = ⟦1,2;0,1⟧, A³ = A²·A = ⟦1,3;0,1⟧. Polanya Aⁿ = ⟦1,n;0,1⟧."}
+ ]},
+{id:10, nama:"Pola, barisan & deret", lvl:"SMP kelas VIII–IX", k:["Cek selisih: tetap → aritmetika; selisih tingkat 2 tetap → rumus kuadrat (an² + bn + c).","Cek rasio: tetap → geometri.","Deret geometri tak hingga konvergen jika −1 < r < 1."],
+ r:["Aritmetika: Uₙ = a + (n − 1)b;  Sₙ = n/2 (2a + (n − 1)b)","Geometri: Uₙ = arⁿ⁻¹;  Sₙ = a(rⁿ − 1)/(r − 1)","S∞ = a/(1 − r)","Sisipan k bilangan: b' = b/(k + 1)"], j:"Bola memantul: lintasan = tinggi awal + 2 × jumlah tinggi pantulan.",
+ soal:[
+  {q:"Pada barisan aritmetika, U₅ = 14 dan U₉ = 26. Nilai U₂₀ adalah …", o:["53","56","59","62","65"], a:2, p:"4b = 12 → b = 3, a = 14 − 12 = 2. U₂₀ = 2 + 19·3 = 59."},
+  {q:"Jumlah 20 suku pertama deret 3 + 7 + 11 + … adalah …", o:["780","800","820","840","860"], a:2, p:"S₂₀ = 10(2·3 + 19·4) = 10 × 82 = 820."},
+  {q:"Pada barisan geometri, U₂ = 6 dan U₅ = 162. Nilai U₆ adalah …", o:["324","486","729","972","1.458"], a:1, p:"r³ = 162/6 = 27 → r = 3, a = 2. U₆ = 2·3⁵ = 486."},
+  {q:"Jumlah deret geometri tak hingga 12 + 6 + 3 + … adalah …", o:["18","21","24","30","36"], a:2, p:"S∞ = 12/(1 − ½) = 24."},
+  {en:true, q:"What is the next term of the sequence 1, 2, 4, 7, 11, 16, …?", o:["20","21","22","23","24"], a:2, p:"Selisihnya 1, 2, 3, 4, 5 → berikutnya +6: 16 + 6 = 22."},
+  {q:"Di antara 5 dan 41 disisipkan 8 bilangan sehingga membentuk barisan aritmetika. Beda barisan baru adalah …", o:["3","4","4,5","5","6"], a:1, p:"b' = (41 − 5)/(8 + 1) = 36/9 = 4."},
+  {q:"Jumlah semua bilangan antara 1 dan 100 yang habis dibagi 3 adalah …", o:["1.584","1.617","1.683","1.716","1.800"], a:2, p:"3, 6, …, 99 → n = 33. S = 33/2 × (3 + 99) = 1.683."},
+  {q:"Rani menabung Rp50.000 pada bulan pertama dan setiap bulan menambah Rp10.000 dari bulan sebelumnya. Total tabungan setelah 1 tahun adalah …", o:["Rp1.060.000","Rp1.160.000","Rp1.260.000","Rp1.320.000","Rp1.360.000"], a:2, p:"S₁₂ = 6(2·50.000 + 11·10.000) = 6 × 210.000 = Rp1.260.000."},
+  {q:"Bola dijatuhkan dari ketinggian 10 m dan memantul 3/4 dari tinggi sebelumnya terus-menerus. Panjang lintasan bola sampai berhenti adalah …", o:["40 m","50 m","60 m","70 m","80 m"], a:3, p:"Pantulan naik: 7,5 + 5,625 + … = 7,5/(1 − ¾) = 30. Naik dan turun = 2 × 30 = 60. Ditambah jatuh awal 10 → 70 m."},
+  {en:true, q:"In the sequence 2, 3, 5, 8, 13, …, each term is the sum of the two previous terms. What is the 10th term?", o:["89","121","144","155","233"], a:2, p:"2, 3, 5, 8, 13, 21, 34, 55, 89, 144 → suku ke-10 = 144."}
+ ]},
+{id:11, nama:"Lingkaran", lvl:"SMP kelas VIII – SMA", k:["Sudut keliling = ½ sudut pusat yang menghadap busur sama.","Segiempat tali busur: sudut yang berhadapan berjumlah 180°.","Garis singgung tegak lurus jari-jari di titik singgung.","Persamaan lingkaran: (x − a)² + (y − b)² = r²."],
+ r:["x² + y² + Ax + By + C = 0 → pusat (−A/2, −B/2), r = √(A²/4 + B²/4 − C)","Garis singgung x² + y² = r² di (x₁, y₁): x₁x + y₁y = r²","GSPL = √(d² − (R − r)²);  GSPD = √(d² − (R + r)²)","Panjang garis singgung dari titik luar = √(d² − r²)"], j:"Posisi titik: substitusi ke persamaan lingkaran — hasil < r² di dalam, = r² pada, > r² di luar.",
+ soal:[
+  {q:"Pusat dan jari-jari lingkaran x² + y² − 4x + 6y − 12 = 0 adalah …", o:["(2, −3) dan 5","(−2, 3) dan 5","(2, −3) dan 25","(4, −6) dan 5","(2, 3) dan √12"], a:0, p:"Pusat (2, −3). r = √(4 + 9 + 12) = √25 = 5."},
+  {q:"Persamaan lingkaran berpusat di (1, −2) dan melalui titik (4, 2) adalah …", o:["(x − 1)² + (y + 2)² = 25","(x + 1)² + (y − 2)² = 25","(x − 1)² + (y + 2)² = 5","(x − 4)² + (y − 2)² = 25","(x − 1)² + (y − 2)² = 25"], a:0, p:"r = √(3² + 4²) = 5. Persamaan (x − 1)² + (y + 2)² = 25."},
+  {en:true, q:"A circle centered at the origin is tangent to the line 3x + 4y = 20. What is its equation?", o:["x² + y² = 4","x² + y² = 16","x² + y² = 20","x² + y² = 25","x² + y² = 400"], a:1, p:"r = jarak pusat ke garis = 20/√(9 + 16) = 4. x² + y² = 16."},
+  {q:"Persamaan garis singgung lingkaran x² + y² = 25 di titik (3, 4) adalah …", o:["3x + 4y = 25","4x + 3y = 25","3x − 4y = 25","3x + 4y = 5","x + y = 7"], a:0, p:"x₁x + y₁y = r² → 3x + 4y = 25."},
+  {q:"Sudut pusat suatu lingkaran 110°. Besar sudut keliling yang menghadap busur yang sama adalah …", o:["45°","55°","70°","110°","220°"], a:1, p:"Sudut keliling = ½ × 110° = 55°."},
+  {q:"ABCD segiempat tali busur dengan ∠A = 75°. Besar ∠C adalah …", o:["75°","95°","105°","115°","150°"], a:2, p:"Sudut berhadapan berjumlah 180° → ∠C = 105°."},
+  {q:"Titik P berjarak 13 cm dari pusat lingkaran berjari-jari 5 cm. Panjang garis singgung dari P ke lingkaran adalah …", o:["8 cm","10 cm","12 cm","14 cm","√194 cm"], a:2, p:"√(13² − 5²) = √144 = 12 cm."},
+  {q:"Dua lingkaran berjari-jari 6 cm dan 3 cm, jarak kedua pusat 15 cm. Panjang garis singgung persekutuan dalamnya adalah …", o:["9 cm","10 cm","12 cm","14 cm","√216 cm"], a:2, p:"GSPD = √(15² − (6 + 3)²) = √(225 − 81) = √144 = 12 cm."},
+  {en:true, q:"What is the length of an arc with a central angle of 60° in a circle of radius 21 cm? (π = 22/7)", o:["11 cm","22 cm","33 cm","44 cm","66 cm"], a:1, p:"60/360 × 2 × 22/7 × 21 = 1/6 × 132 = 22 cm."},
+  {q:"Posisi titik (5, 1) terhadap lingkaran x² + y² − 4x − 2y − 4 = 0 adalah …", o:["di dalam lingkaran","pada lingkaran","di luar lingkaran","di pusat lingkaran","tidak dapat ditentukan"], a:1, p:"25 + 1 − 20 − 2 − 4 = 0 → titik terletak pada lingkaran."}
+ ]},
+{id:12, nama:"Geometri: Pythagoras, bangun datar & ruang", lvl:"SMP (kisi-kisi resmi)", k:["Tripel Pythagoras: 3-4-5, 5-12-13, 8-15-17, 7-24-25, 20-21-29.","Diagonal ruang balok = √(p² + l² + t²); kubus = s√3.","Bangun sebangun: perbandingan panjang k → perbandingan luas k², volume k³.","Segitiga siku-siku dengan garis tinggi ke hipotenusa: AD² = BD·DC."],
+ r:["Heron: L = √(s(s − a)(s − b)(s − c)), s = ½ keliling","Tabung: V = πr²t;  L = 2πr(r + t)","Kerucut: V = ⅓πr²t;  L = πr(r + s)","Bola: V = 4/3πr³;  L = 4πr²","Limas: V = ⅓ × alas × t"], j:"Tabung tanpa tutup: luas = πr² + 2πrt (satu lingkaran saja).",
+ soal:[
+  {q:"Panjang diagonal ruang balok berukuran 12 cm × 4 cm × 3 cm adalah …", o:["11 cm","12 cm","13 cm","15 cm","19 cm"], a:2, p:"√(144 + 16 + 9) = √169 = 13 cm."},
+  {q:"Luas segitiga dengan panjang sisi 13 cm, 14 cm, dan 15 cm adalah …", o:["78 cm²","84 cm²","91 cm²","96 cm²","105 cm²"], a:1, p:"s = 21. L = √(21 × 8 × 7 × 6) = √7.056 = 84 cm²."},
+  {en:true, q:"A cone has a base radius of 6 cm and a height of 7 cm. What is its volume? (π = 22/7)", o:["132 cm³","198 cm³","264 cm³","396 cm³","792 cm³"], a:2, p:"⅓ × 22/7 × 36 × 7 = 264 cm³."},
+  {q:"Volume sebuah kubus 216 cm³. Luas permukaannya adalah …", o:["36 cm²","144 cm²","216 cm²","256 cm²","1.296 cm²"], a:2, p:"Rusuk = ∛216 = 6 cm. Luas = 6 × 36 = 216 cm²."},
+  {q:"Tiang setinggi 3 m mempunyai bayangan 2 m. Pada saat yang sama, bayangan sebuah pohon 10 m. Tinggi pohon adalah …", o:["6 m","12 m","15 m","18 m","20 m"], a:2, p:"Sebangun: 3/2 = t/10 → t = 15 m."},
+  {q:"Segitiga ABC siku-siku di A. AD adalah garis tinggi ke sisi BC dengan BD = 4 cm dan DC = 9 cm. Panjang AD adalah …", o:["5 cm","6 cm","6,5 cm","7 cm","36 cm"], a:1, p:"AD² = BD × DC = 36 → AD = 6 cm."},
+  {q:"Luas permukaan bola berjari-jari 7 cm adalah … (π = 22/7)", o:["154 cm²","308 cm²","462 cm²","616 cm²","1.437 cm²"], a:3, p:"4πr² = 4 × 22/7 × 49 = 616 cm²."},
+  {q:"Limas persegi dengan rusuk alas 10 cm dan tinggi 12 cm. Luas permukaan limas adalah …", o:["240 cm²","300 cm²","340 cm²","360 cm²","400 cm²"], a:3, p:"Tinggi sisi tegak = √(12² + 5²) = 13. L = 100 + 4 × ½ × 10 × 13 = 360 cm²."},
+  {en:true, q:"Two similar cylinders have radii 3 cm and 6 cm. What is the ratio of their volumes?", o:["1 : 2","1 : 4","1 : 6","1 : 8","1 : 9"], a:3, p:"Perbandingan panjang 1 : 2 → perbandingan volume 1³ : 2³ = 1 : 8."},
+  {q:"Luas permukaan tabung tanpa tutup dengan jari-jari 7 cm dan tinggi 10 cm adalah … (π = 22/7)", o:["440 cm²","528 cm²","594 cm²","748 cm²","1.540 cm²"], a:2, p:"πr² + 2πrt = 154 + 440 = 594 cm²."}
+ ]},
+{id:13, nama:"Trigonometri dasar & transformasi", lvl:"SMA kelas X–XI", k:["sin = depan/miring, cos = samping/miring, tan = depan/samping.","Sudut istimewa: sin 30° = ½, sin 45° = ½√2, sin 60° = ½√3; cos kebalikannya; tan 45° = 1.","Kuadran II: hanya sin positif. Misal sin 150° = sin 30°, cos 120° = −cos 60°."],
+ r:["Aturan cosinus: a² = b² + c² − 2bc cos A","Luas segitiga = ½ ab sin C","Translasi (a, b): (x, y) → (x + a, y + b)","Refleksi sumbu x: (x, −y); sumbu y: (−x, y); garis y = x: (y, x); garis x = h: (2h − x, y)","Rotasi 90° (berlawanan jarum jam): (−y, x); 180°: (−x, −y)","Dilatasi [O, k]: (kx, ky)"], j:"Untuk bayangan garis: ganti x dan y dengan bentuk inversnya, misal translasi (1, 3): x → x − 1, y → y − 3.",
+ soal:[
+  {q:"Nilai sin 30° + cos 60° adalah …", o:["0","½","1","√3","½√3"], a:2, p:"½ + ½ = 1."},
+  {q:"Pada segitiga siku-siku, sin A = 3/5 dengan A sudut lancip. Nilai tan A adalah …", o:["3/4","4/3","4/5","5/3","3/5"], a:0, p:"Sisi depan 3, miring 5 → samping 4. tan A = 3/4."},
+  {en:true, q:"A 10 m ladder leans against a wall, making a 60° angle with the ground. How high up the wall does it reach?", o:["5 m","5√2 m","5√3 m","10√3 m","8 m"], a:2, p:"Tinggi = 10 sin 60° = 10 × ½√3 = 5√3 m."},
+  {q:"Pada segitiga ABC, b = 5 cm, c = 8 cm, dan ∠A = 60°. Panjang sisi a adalah …", o:["6 cm","7 cm","√89 cm","√129 cm","9 cm"], a:1, p:"a² = 25 + 64 − 2·5·8·½ = 49 → a = 7 cm."},
+  {q:"Bayangan titik (1, 4) oleh translasi (3, −2) adalah …", o:["(4, 2)","(−2, 6)","(4, 6)","(3, −8)","(−2, 2)"], a:0, p:"(1 + 3, 4 − 2) = (4, 2)."},
+  {q:"Bayangan titik (3, −5) oleh pencerminan terhadap sumbu y adalah …", o:["(3, 5)","(−3, 5)","(−3, −5)","(−5, 3)","(5, −3)"], a:2, p:"Cermin sumbu y: (x, y) → (−x, y) = (−3, −5)."},
+  {q:"Bayangan titik (2, 5) oleh rotasi 90° berlawanan arah jarum jam dengan pusat O adalah …", o:["(5, 2)","(−5, 2)","(5, −2)","(−2, −5)","(−2, 5)"], a:1, p:"R[O, 90°]: (x, y) → (−y, x) = (−5, 2)."},
+  {q:"Bayangan titik (−2, 4) oleh dilatasi pusat O dengan faktor skala 3 adalah …", o:["(1, 7)","(−6, 12)","(−5, 1)","(6, −12)","(−2/3, 4/3)"], a:1, p:"(3 × (−2), 3 × 4) = (−6, 12)."},
+  {en:true, q:"The point (4, 1) is reflected in the line y = x. What is its image?", o:["(−4, −1)","(1, 4)","(−1, −4)","(4, −1)","(−1, 4)"], a:1, p:"Cermin garis y = x menukar koordinat: (1, 4)."},
+  {q:"Luas segitiga dengan dua sisi 8 cm dan 10 cm yang mengapit sudut 30° adalah …", o:["20 cm²","20√3 cm²","40 cm²","40√3 cm²","80 cm²"], a:0, p:"½ × 8 × 10 × sin 30° = 40 × ½ = 20 cm²."}
+ ]},
+{id:14, nama:"Statistika", lvl:"SMP kelas VIII–IX", k:["Mean = jumlah data : banyak data. Median = nilai tengah data terurut. Modus = paling sering.","Jika semua data dikali a lalu ditambah b: mean, median, modus ikut (×a + b); jangkauan & simpangan hanya ×a.","Kuartil: Q₂ median; Q₁ median separuh bawah; Q₃ median separuh atas."],
+ r:["Jumlah data = mean × n","Mean gabungan = (n₁x̄₁ + n₂x̄₂)/(n₁ + n₂)","Simpangan rata-rata = Σ|xᵢ − x̄|/n","Ragam = Σ(xᵢ − x̄)²/n"], j:"Soal ‘satu data ditambah/dikeluarkan’: kerjakan lewat JUMLAH data.",
+ soal:[
+  {q:"Median data 6, 7, 7, 8, 9, 9, 9, 10 adalah …", o:["8","8,125","8,5","9","7,5"], a:2, p:"8 data → median = rata-rata data ke-4 dan ke-5 = (8 + 9)/2 = 8,5."},
+  {q:"Rata-rata 5 bilangan adalah 12. Setelah ditambah satu bilangan, rata-ratanya menjadi 13. Bilangan tambahan itu adalah …", o:["13","15","16","18","20"], a:3, p:"Jumlah awal 60, jumlah baru 6 × 13 = 78. Bilangan tambahan = 18."},
+  {q:"Jangkauan antarkuartil data 3, 5, 6, 7, 8, 10, 12 adalah …", o:["3","4","5","7","9"], a:2, p:"Q₂ = 7. Q₁ = median {3, 5, 6} = 5. Q₃ = median {8, 10, 12} = 10. Q₃ − Q₁ = 5."},
+  {en:true, q:"The average score of 10 boys is 70 and the average score of 15 girls is 80. What is the combined average?", o:["74","75","76","77","78"], a:2, p:"(10 × 70 + 15 × 80)/25 = 1.900/25 = 76."},
+  {q:"Rata-rata suatu data 10. Jika setiap data dikali 2 lalu ditambah 3, rata-rata yang baru adalah …", o:["13","20","23","26","15"], a:2, p:"2 × 10 + 3 = 23."},
+  {q:"Nilai 5, 6, 7, 8 masing-masing berfrekuensi 3, 5, 8, 4. Rata-rata nilai tersebut adalah …", o:["6,25","6,5","6,65","6,75","7"], a:2, p:"(15 + 30 + 56 + 32)/20 = 133/20 = 6,65."},
+  {q:"Dari 40 siswa, 30% menyukai sepak bola. Pada diagram lingkaran, besar sudut juring sepak bola adalah …", o:["30°","72°","90°","108°","120°"], a:3, p:"30% × 360° = 108°."},
+  {q:"Simpangan rata-rata data 2, 4, 6, 8 adalah …", o:["1","1,5","2","2,5","5"], a:2, p:"Rata-rata 5. (3 + 1 + 1 + 3)/4 = 2."},
+  {en:true, q:"Five different positive integers have a median of 10 and a mean of 12. What is the largest possible value of the greatest integer?", o:["24","30","34","36","40"], a:3, p:"Jumlah = 60. Agar terbesar maksimum, buat yang lain sekecil mungkin: 1, 2, 10, 11 → terbesar = 60 − 24 = 36."},
+  {q:"Rata-rata nilai 40 siswa adalah 70. Jika nilai seorang siswa yang mendapat 31 tidak diikutkan, rata-rata nilai menjadi …", o:["70,5","71","71,5","72","69"], a:1, p:"(40 × 70 − 31)/39 = 2.769/39 = 71."}
+ ]},
+{id:15, nama:"Himpunan, pencacahan & peluang", lvl:"SMP – SMA", k:["Aturan perkalian: jika langkah 1 ada m cara dan langkah 2 ada n cara → m × n.","Permutasi (urutan diperhatikan): P(n, r) = n!/(n − r)!. Kombinasi (urutan tidak diperhatikan): C(n, r) = n!/(r!(n − r)!).","P(A) = n(A)/n(S); P(Aᶜ) = 1 − P(A). Saling bebas: P(A ∩ B) = P(A)·P(B)."],
+ r:["Permutasi unsur sama: n!/(k₁!k₂!…)","Permutasi siklis: (n − 1)!","Banyak himpunan bagian: 2ⁿ","Frekuensi harapan = P(A) × banyak percobaan"], j:"Kata ‘minimal satu’ → pakai komplemen: 1 − P(tidak ada).",
+ soal:[
+  {q:"Banyak bilangan 3 angka berbeda yang dapat disusun dari angka 1, 2, 3, 4, 5 adalah …", o:["10","15","60","120","125"], a:2, p:"5 × 4 × 3 = 60."},
+  {q:"Banyak susunan huruf berbeda dari kata PRADITA adalah …", o:["720","2.520","5.040","1.260","840"], a:1, p:"7 huruf dengan A muncul 2 kali: 7!/2! = 2.520."},
+  {q:"Banyak cara memilih 3 siswa dari 8 siswa untuk mengikuti lomba adalah …", o:["24","56","112","336","512"], a:1, p:"C(8, 3) = 8 × 7 × 6 / 6 = 56."},
+  {en:true, q:"A bag contains 4 red and 6 blue balls. Two balls are drawn at random without replacement. What is the probability that both are red?", o:["2/15","4/25","1/5","2/5","3/5"], a:0, p:"C(4, 2)/C(10, 2) = 6/45 = 2/15."},
+  {q:"Tiga koin dilempar bersamaan. Peluang muncul paling sedikit satu angka adalah …", o:["1/8","3/8","1/2","5/8","7/8"], a:4, p:"1 − P(semua gambar) = 1 − 1/8 = 7/8."},
+  {q:"Sebuah dadu dilempar 120 kali. Frekuensi harapan muncul mata dadu bilangan prima adalah …", o:["20","40","60","80","90"], a:2, p:"Prima: 2, 3, 5 → P = 1/2. Fh = ½ × 120 = 60."},
+  {q:"Banyak cara 6 orang duduk mengelilingi meja bundar adalah …", o:["36","120","360","720","6"], a:1, p:"Permutasi siklis (6 − 1)! = 120."},
+  {q:"Dari 50 siswa, 30 suka IPA, 25 suka Matematika, dan 12 suka keduanya. Banyak siswa yang tidak suka keduanya adalah …", o:["5","7","8","12","13"], a:1, p:"n(A ∪ B) = 30 + 25 − 12 = 43. Tidak suka keduanya = 50 − 43 = 7."},
+  {en:true, q:"How many subsets of {a, b, c, d, e} have at least 2 elements?", o:["10","16","25","26","31"], a:3, p:"Total 2⁵ = 32. Kurangi himpunan kosong (1) dan yang beranggota 1 (5): 32 − 6 = 26."},
+  {q:"Dua dadu dilempar bersamaan. Peluang jumlah mata dadu kurang dari atau sama dengan 4 adalah …", o:["1/12","1/9","1/6","5/36","7/36"], a:2, p:"Jumlah 2: 1 cara, jumlah 3: 2 cara, jumlah 4: 3 cara → 6/36 = 1/6."}
+ ]}
+];
+
+</script>
+<script>
+/* Dua paket simulasi orisinal, 40 soal campuran. b = nomor bab terkait (untuk analisis kelemahan). */
+window.SIM = [
+{nama:"Simulasi 1", soal:[
+ {b:1, q:"Nilai dari (2¹⁰ + 2⁹) : (2⁸ − 2⁶) adalah …", o:["4","6","8","12","16"], a:2, p:"Faktorkan 2⁶: 2⁶(16 + 8) : 2⁶(4 − 1) = 24/3 = 8."},
+ {b:2, q:"Bentuk sederhana dari √(17 − 12√2) adalah …", o:["3 − 2√2","2√2 − 3","3 + 2√2","2 − √2","√17 − 2√3"], a:0, p:"Cari a + b = 17, ab = 72 → 9 dan 8. √9 − √8 = 3 − 2√2 (positif karena 3 > 2√2)."},
+ {b:3, q:"Nilai dari ²log 48 − ²log 3 + ²log ½ adalah …", o:["2","3","4","5","16"], a:1, p:"²log(48 : 3 × ½) = ²log 8 = 3."},
+ {b:1, en:true, q:"If 3ˣ = 5, what is the value of 9^(x+1)?", o:["45","75","135","225","625"], a:3, p:"9^(x+1) = 9 × (3ˣ)² = 9 × 25 = 225."},
+ {b:4, q:"Akar-akar x² − 7x + k = 0 adalah α dan β dengan α = 2β + 1. Nilai k adalah …", o:["6","8","10","12","14"], a:2, p:"α + β = 3β + 1 = 7 → β = 2, α = 5. k = αβ = 10."},
+ {b:5, q:"Titik balik grafik f(x) = x² − 4x + 3 adalah …", o:["(2, −1)","(−2, 15)","(2, 1)","(4, 3)","(1, 0)"], a:0, p:"x = 2, f(2) = 4 − 8 + 3 = −1. Titik balik minimum (2, −1)."},
+ {b:6, en:true, q:"Given f(x) = 3x − 1 and g(x) = x² + 2, find (f ∘ g)(−1).", o:["2","5","8","10","−4"], a:2, p:"g(−1) = 1 + 2 = 3. f(3) = 9 − 1 = 8."},
+ {b:6, q:"Jika f(x) = 5 − 2x, nilai f⁻¹(1) adalah …", o:["−2","1","2","3","−3"], a:2, p:"5 − 2x = 1 → x = 2."},
+ {b:7, q:"Penyelesaian 3x − 2y = 4 dan 5x + 2y = 12 adalah x dan y. Nilai 2x + 3y adalah …", o:["5","6","7","8","9"], a:2, p:"Jumlahkan: 8x = 16 → x = 2, y = 1. 2x + 3y = 7."},
+ {b:7, q:"Banyak bilangan bulat x yang memenuhi (x + 1)(x − 5) < 0 adalah …", o:["3","4","5","6","7"], a:2, p:"−1 < x < 5 → x = 0, 1, 2, 3, 4 → ada 5 bilangan."},
+ {b:8, q:"Persamaan garis melalui (−1, 2) yang sejajar garis melalui (0, 0) dan (2, 6) adalah …", o:["y = 3x + 5","y = 3x − 5","y = −3x − 1","y = 3x + 1","y = ⅓x + 7/3"], a:0, p:"m = 6/2 = 3. y − 2 = 3(x + 1) → y = 3x + 5."},
+ {b:8, q:"Toko roti membuat x roti A dan y roti B dengan x + y ≤ 40 dan 2x + y ≤ 60 (x, y ≥ 0). Keuntungan Rp3.000 per roti A dan Rp2.000 per roti B. Keuntungan maksimum adalah …", o:["Rp80.000","Rp90.000","Rp100.000","Rp110.000","Rp120.000"], a:2, p:"Titik pojok: (0, 40) → 80.000; (30, 0) → 90.000; (20, 20) → 100.000. Maksimum Rp100.000."},
+ {b:9, q:"Determinan matriks ⟦a,2;3,a+1⟧ sama dengan 6. Nilai a positif yang memenuhi adalah …", o:["1","2","3","4","6"], a:2, p:"a(a + 1) − 6 = 6 → a² + a − 12 = 0 → (a + 4)(a − 3) = 0 → a = 3."},
+ {b:9, en:true, q:"What is the inverse of A = ⟦3,1;2,1⟧?", o:["⟦1,−1;−2,3⟧","⟦1,1;2,3⟧","⟦−1,1;2,−3⟧","⟦3,−1;−2,1⟧","⟦1,−2;−1,3⟧"], a:0, p:"det = 3 − 2 = 1. A⁻¹ = ⟦1,−1;−2,3⟧."},
+ {b:10, q:"Pada barisan aritmetika, U₃ + U₇ = 30 dan U₁₀ = 25. Jumlah 10 suku pertama adalah …", o:["150","155","160","165","170"], a:2, p:"2a + 8b = 30 dan a + 9b = 25 → a + 4b = 15 → 5b = 10, b = 2, a = 7. S₁₀ = 5(14 + 18) = 160."},
+ {b:10, q:"Jumlah deret 2 + 6 + 18 + … + 486 adalah …", o:["486","726","728","730","1.458"], a:2, p:"486 = 2·3ⁿ⁻¹ → n = 6. S₆ = 2(3⁶ − 1)/2 = 728."},
+ {b:10, en:true, q:"The triangular numbers are 1, 3, 6, 10, … What is the 20th triangular number?", o:["190","200","210","220","400"], a:2, p:"Uₙ = n(n + 1)/2 → U₂₀ = 20 × 21/2 = 210."},
+ {b:11, q:"Luas lingkaran x² + y² + 6x − 8y = 0 adalah …", o:["5π","10π","16π","25π","100π"], a:3, p:"Pusat (−3, 4), r = √(9 + 16) = 5. Luas = 25π."},
+ {b:11, q:"Pada sebuah lingkaran, sudut keliling ACB = (x + 5)° dan sudut pusat AOB = (3x − 10)° menghadap busur yang sama. Besar sudut AOB adalah …", o:["25°","40°","50°","60°","70°"], a:2, p:"3x − 10 = 2(x + 5) → x = 20. ∠AOB = 50°."},
+ {b:12, q:"Kapal berlayar 12 km ke utara, lalu 16 km ke timur. Jarak kapal dari posisi awal adalah …", o:["14 km","18 km","20 km","24 km","28 km"], a:2, p:"√(12² + 16²) = √400 = 20 km."},
+ {b:12, en:true, q:"A cube has a space diagonal of 6√3 cm. What is its volume?", o:["108 cm³","216 cm³","324 cm³","648√3 cm³","72 cm³"], a:1, p:"Diagonal ruang = s√3 → s = 6. V = 216 cm³."},
+ {b:12, q:"Juring bersudut 216° dari lingkaran berjari-jari 10 cm digulung menjadi selimut kerucut. Tinggi kerucut adalah …", o:["6 cm","8 cm","10 cm","12 cm","√136 cm"], a:1, p:"Keliling alas = 216/360 × 2π × 10 → r = 6. Garis pelukis 10 → t = √(100 − 36) = 8 cm."},
+ {b:12, q:"Anak setinggi 150 cm mempunyai bayangan 2 m. Pada saat yang sama, bayangan gedung 24 m. Tinggi gedung adalah …", o:["16 m","18 m","20 m","30 m","32 m"], a:1, p:"1,5/2 = t/24 → t = 18 m."},
+ {b:13, q:"Nilai sin² 45° + cos² 30° − tan 45° adalah …", o:["0","¼","½","¾","1"], a:1, p:"½ + ¾ − 1 = ¼."},
+ {b:13, en:true, q:"If sin A = 5/13 and A is acute, what is cos A?", o:["5/12","12/13","13/12","12/5","8/13"], a:1, p:"Sisi samping = √(169 − 25) = 12. cos A = 12/13."},
+ {b:13, q:"Bayangan titik (5, 3) oleh pencerminan terhadap garis x = 2 adalah …", o:["(−1, 3)","(5, 1)","(−5, 3)","(1, 3)","(−1, −3)"], a:0, p:"(2·2 − 5, 3) = (−1, 3)."},
+ {b:13, q:"Titik (3, −4) dirotasi 180° terhadap O, lalu ditranslasi (1, 2). Bayangan akhirnya adalah …", o:["(4, −2)","(−2, 6)","(−4, 2)","(2, −6)","(−3, 4)"], a:1, p:"Rotasi 180°: (−3, 4). Translasi: (−3 + 1, 4 + 2) = (−2, 6)."},
+ {b:14, q:"Rata-rata data 4, x, 7, 9, 2x adalah 7. Median data tersebut adalah …", o:["5","6","7","8","9"], a:2, p:"(20 + 3x)/5 = 7 → x = 5. Data terurut: 4, 5, 7, 9, 10. Median 7."},
+ {b:14, en:true, q:"The mean of 6 numbers is 8. Each number is multiplied by 3 and then decreased by 2. What is the new mean?", o:["20","22","24","26","18"], a:1, p:"3 × 8 − 2 = 22."},
+ {b:15, q:"Kotak berisi 5 bola merah dan 3 bola putih. Diambil 2 bola sekaligus. Peluang terambil 1 merah dan 1 putih adalah …", o:["15/56","15/28","3/8","5/14","1/2"], a:1, p:"(C(5,1) × C(3,1))/C(8,2) = 15/28."},
+ {b:15, q:"Dari 7 calon akan dipilih ketua, sekretaris, dan bendahara. Banyak susunan yang mungkin adalah …", o:["35","42","210","343","5.040"], a:2, p:"Permutasi P(7, 3) = 7 × 6 × 5 = 210."},
+ {b:15, en:true, q:"In how many ways can 4 boys and 3 girls sit in a row if all the girls must sit together?", o:["144","360","720","1,440","5,040"], a:2, p:"Anggap 3 putri satu blok: 5! cara. Di dalam blok 3! cara. 120 × 6 = 720."},
+ {b:15, q:"Dari 45 siswa, 25 ikut basket, 20 ikut voli, dan 8 ikut keduanya. Banyak siswa yang tidak ikut keduanya adalah …", o:["0","5","8","10","12"], a:2, p:"Ikut minimal satu = 25 + 20 − 8 = 37. Tidak ikut = 45 − 37 = 8."},
+ {b:15, q:"Peluang Andi lulus tes 0,6 dan peluang Budi lulus 0,7 (saling bebas). Peluang keduanya lulus adalah …", o:["0,13","0,42","0,65","0,88","1,3"], a:1, p:"0,6 × 0,7 = 0,42."},
+ {b:4, q:"Jumlah kuadrat akar-akar x² − 2x − k = 0 adalah 20. Nilai k adalah …", o:["4","6","8","10","16"], a:2, p:"x₁² + x₂² = 4 + 2k = 20 → k = 8."},
+ {b:5, q:"Grafik y = x² − 2px + 9 menyinggung sumbu x. Nilai p positif yang memenuhi adalah …", o:["1","2","3","4","9"], a:2, p:"Menyinggung → D = 4p² − 36 = 0 → p = 3."},
+ {b:3, en:true, q:"If log 2 = a and log 3 = b, what is log 15?", o:["a + b","1 − a + b","1 + a − b","ab","1 + a + b"], a:1, p:"log 15 = log(30/2) = log 3 + log 10 − log 2 = b + 1 − a."},
+ {b:1, q:"Nilai x yang memenuhi 2^(x+2) − 2ˣ = 48 adalah …", o:["2","3","4","5","6"], a:2, p:"2ˣ(4 − 1) = 48 → 2ˣ = 16 → x = 4."},
+ {b:2, q:"Hasil dari (√8 + √18) : √2 adalah …", o:["4","5","√13","5√2","13"], a:1, p:"(2√2 + 3√2)/√2 = 5."},
+ {b:7, q:"Andi bersepeda 12 km/jam berangkat pukul 07.00. Budi bermotor 36 km/jam dari tempat dan arah yang sama, berangkat pukul 07.20. Budi menyusul Andi pukul …", o:["07.25","07.30","07.40","07.45","08.00"], a:1, p:"Saat 07.20 Andi sudah 4 km di depan. Selisih kecepatan 24 km/jam → 4/24 jam = 10 menit. Menyusul pukul 07.30."}
+]},
+{nama:"Simulasi 2", soal:[
+ {b:1, en:true, q:"Simplify 8^(2/3) × 4^(−1/2).", o:["1","2","4","8","16"], a:1, p:"8^(2/3) = 4, 4^(−1/2) = ½. Hasil 2."},
+ {b:1, q:"Jumlah semua nilai x yang memenuhi 3^(2x) − 10·3ˣ + 9 = 0 adalah …", o:["0","1","2","3","10"], a:2, p:"y = 3ˣ: y² − 10y + 9 = 0 → y = 1 atau 9 → x = 0 atau 2. Jumlah 2."},
+ {b:2, q:"Bentuk rasional dari 1/(√5 − 2) adalah …", o:["√5 − 2","√5 + 2","(√5 + 2)/3","2 − √5","(√5 − 2)/9"], a:1, p:"(√5 + 2)/(5 − 4) = √5 + 2."},
+ {b:3, q:"Nilai dari ³log 5 × ²⁵log 27 adalah …", o:["2/3","1","3/2","2","3"], a:2, p:"²⁵log 27 = ^(5²)log 3³ = (3/2)·⁵log 3. Dikali ³log 5 → 3/2."},
+ {b:3, q:"Himpunan penyelesaian ²log(x² − 2x) = 3 adalah …", o:["{4}","{−2}","{−2, 4}","{2, −4}","{8}"], a:2, p:"x² − 2x = 8 → (x − 4)(x + 2) = 0. Cek numerus: x = 4 → 8 > 0 ✓; x = −2 → 8 > 0 ✓. HP {−2, 4}."},
+ {b:4, q:"α dan β akar-akar x² + 3x − 4 = 0. Nilai α³ + β³ adalah …", o:["−63","−27","9","27","63"], a:0, p:"α³ + β³ = (α + β)³ − 3αβ(α + β) = −27 − 3(−4)(−3) = −27 − 36 = −63."},
+ {b:4, en:true, q:"The length of a rectangle is 3 cm more than its width, and its diagonal is 15 cm. What is the width?", o:["6 cm","8 cm","9 cm","12 cm","10 cm"], a:2, p:"w² + (w + 3)² = 225 → w² + 3w − 108 = 0 → (w + 12)(w − 9) = 0 → w = 9 cm."},
+ {b:5, q:"Fungsi kuadrat dengan titik puncak (−1, 2) dan melalui (1, 10) adalah …", o:["y = 2x² + 4x + 4","y = 2x² − 4x + 4","y = x² + 2x + 3","y = 4x² + 8x + 6","y = 2x² + 4x + 2"], a:0, p:"y = a(x + 1)² + 2. 10 = 4a + 2 → a = 2. y = 2(x² + 2x + 1) + 2 = 2x² + 4x + 4."},
+ {b:6, q:"Diketahui f(x) = x − 3 dan (f ∘ g)(x) = x² + 2x − 1. Nilai g(1) adalah …", o:["2","3","4","5","−1"], a:3, p:"g(x) − 3 = x² + 2x − 1 → g(x) = x² + 2x + 2. g(1) = 5."},
+ {b:6, q:"Jika f(x) = (3x − 1)/(x + 2), nilai f⁻¹(2) adalah …", o:["1","3","5","7","5/4"], a:2, p:"(3x − 1)/(x + 2) = 2 → 3x − 1 = 2x + 4 → x = 5."},
+ {b:7, q:"Diketahui 2x + y − z = 1, x + y + z = 6, dan x − y + 2z = 5. Nilai xyz adalah …", o:["3","4","6","8","12"], a:2, p:"Penyelesaiannya x = 1, y = 2, z = 3 (cek: 2 + 2 − 3 = 1; 1 + 2 + 3 = 6; 1 − 2 + 6 = 5). xyz = 6."},
+ {b:7, q:"Penyelesaian |x − 3| ≥ 2 adalah …", o:["1 ≤ x ≤ 5","x ≤ 1 atau x ≥ 5","x ≥ 5","x ≤ −5 atau x ≥ 1","−1 ≤ x ≤ 5"], a:1, p:"x − 3 ≥ 2 atau x − 3 ≤ −2 → x ≥ 5 atau x ≤ 1."},
+ {b:7, en:true, q:"5 kg of rice and 2 kg of sugar cost Rp85,000, while 3 kg of rice and 4 kg of sugar cost Rp79,000. What is the price of 1 kg of sugar?", o:["Rp8,000","Rp9,000","Rp10,000","Rp12,000","Rp13,000"], a:2, p:"Kalikan persamaan 1 dengan 2: 10r + 4s = 170.000. Kurangi 3r + 4s = 79.000 → 7r = 91.000 → r = 13.000, s = 10.000."},
+ {b:8, q:"Gradien garis yang tegak lurus garis 4x − 2y + 7 = 0 adalah …", o:["−2","−½","½","2","4"], a:1, p:"Gradien garis = 2. Tegak lurus → −1/2."},
+ {b:8, q:"Persamaan garis melalui (1, 2) dan tegak lurus y = −3x + 1 adalah …", o:["x − 3y + 5 = 0","3x − y − 1 = 0","x + 3y − 7 = 0","x − 3y − 5 = 0","3x + y − 5 = 0"], a:0, p:"m = 1/3. y − 2 = ⅓(x − 1) → 3y − 6 = x − 1 → x − 3y + 5 = 0."},
+ {b:8, q:"Nilai maksimum 2x + 5y pada daerah x + y ≤ 6, x ≤ 4, y ≤ 4, x ≥ 0, y ≥ 0 adalah …", o:["18","20","22","24","30"], a:3, p:"Titik pojok: (4, 0) → 8; (4, 2) → 18; (2, 4) → 24; (0, 4) → 20. Maksimum 24."},
+ {b:9, en:true, q:"The determinant of ⟦2,x;3,1⟧ is −10. What is x?", o:["−4","2","3","4","−3"], a:3, p:"2 − 3x = −10 → x = 4."},
+ {b:9, q:"Jika A = ⟦1,2;3,4⟧, maka A² = …", o:["⟦1,4;9,16⟧","⟦7,10;15,22⟧","⟦2,4;6,8⟧","⟦7,6;15,10⟧","⟦5,10;15,20⟧"], a:1, p:"Baris 1: (1 + 6, 2 + 8) = (7, 10). Baris 2: (3 + 12, 6 + 16) = (15, 22). Bukan sekadar mengkuadratkan tiap elemen!"},
+ {b:9, q:"Matriks X berordo 2 × 1 yang memenuhi ⟦2,1;1,1⟧X = ⟦5;3⟧ adalah …", o:["⟦2;1⟧","⟦1;2⟧","⟦3;−1⟧","⟦2;3⟧","⟦1;3⟧"], a:0, p:"2a + b = 5 dan a + b = 3 → a = 2, b = 1."},
+ {b:10, q:"Deret geometri tak hingga mempunyai suku pertama 18 dan jumlah 27. Rasionya adalah …", o:["1/4","1/3","1/2","2/3","3/4"], a:1, p:"18/(1 − r) = 27 → 1 − r = 2/3 → r = 1/3."},
+ {b:10, en:true, q:"Three numbers are inserted between 3 and 48 so that the five numbers form a geometric sequence. What is the sum of the three inserted numbers?", o:["36","42","45","48","63"], a:1, p:"48 = 3r⁴ → r = 2. Sisipannya 6, 12, 24 → jumlah 42."},
+ {b:10, q:"Suku ke-15 dari pola 2, 5, 10, 17, 26, … adalah …", o:["197","210","224","226","257"], a:3, p:"Uₙ = n² + 1 → U₁₅ = 225 + 1 = 226."},
+ {b:11, q:"Persamaan lingkaran yang melalui titik (0, 0), (6, 0), dan (0, 8) adalah …", o:["x² + y² − 6x − 8y = 0","x² + y² + 6x + 8y = 0","x² + y² − 3x − 4y = 0","x² + y² = 100","x² + y² − 6x − 8y = 25"], a:0, p:"Sudut di O siku-siku → (6,0)–(0,8) diameter. Pusat (3, 4), r = 5: (x − 3)² + (y − 4)² = 25 → x² + y² − 6x − 8y = 0."},
+ {b:11, q:"Garis y = x + c menyinggung lingkaran x² + y² = 8. Nilai c positif adalah …", o:["2","2√2","4","4√2","8"], a:2, p:"Jarak pusat ke garis = r: |c|/√2 = 2√2 → |c| = 4 → c = 4."},
+ {b:11, en:true, q:"Two circles have radii 9 cm and 4 cm, and their centers are 13 cm apart. What is the length of their common external tangent?", o:["5 cm","10 cm","12 cm","√153 cm","13 cm"], a:2, p:"√(13² − (9 − 4)²) = √144 = 12 cm."},
+ {b:12, q:"Volume tabung dengan jari-jari 7 cm dan tinggi 12 cm adalah … (π = 22/7)", o:["528 cm³","924 cm³","1.232 cm³","1.848 cm³","3.696 cm³"], a:3, p:"22/7 × 49 × 12 = 1.848 cm³."},
+ {b:12, q:"Luas permukaan balok berukuran 8 cm × 5 cm × 3 cm adalah …", o:["79 cm²","120 cm²","148 cm²","158 cm²","240 cm²"], a:3, p:"2(40 + 24 + 15) = 158 cm²."},
+ {b:12, q:"ΔABC sebangun dengan ΔPQR dengan AB bersesuaian PQ dan BC bersesuaian QR. Jika AB = 6 cm, BC = 9 cm, dan PQ = 4 cm, panjang QR adalah …", o:["5 cm","6 cm","6,5 cm","7 cm","13,5 cm"], a:1, p:"QR/BC = PQ/AB = 4/6 → QR = 9 × 2/3 = 6 cm."},
+ {b:13, en:true, q:"A tree casts a 12 m shadow when the angle of elevation of the sun is 30°. How tall is the tree?", o:["4 m","4√3 m","6 m","6√3 m","12√3 m"], a:1, p:"t = 12 tan 30° = 12 × √3/3 = 4√3 m."},
+ {b:13, q:"Nilai sin 150° + cos 120° adalah …", o:["−1","0","½","1","√3"], a:1, p:"sin 150° = ½, cos 120° = −½. Jumlah 0."},
+ {b:13, q:"Bayangan titik (3, 4) oleh dilatasi dengan pusat (1, 1) dan faktor skala 2 adalah …", o:["(6, 8)","(5, 7)","(4, 5)","(7, 9)","(3, 5)"], a:1, p:"(1 + 2(3 − 1), 1 + 2(4 − 1)) = (5, 7)."},
+ {b:13, q:"Bayangan garis y = 2x + 1 oleh translasi (1, 3) adalah …", o:["y = 2x + 2","y = 2x + 4","y = 2x + 6","y = 2x − 2","y = 2x"], a:0, p:"Ganti x → x − 1, y → y − 3: y − 3 = 2(x − 1) + 1 → y = 2x + 2."},
+ {b:14, q:"Untuk data 3, 4, 4, 5, 5, 5, 6, 6, 7, pernyataan yang benar adalah …", o:["mean > median","mean = median = modus","modus < median","mean < modus","median > modus"], a:1, p:"Mean = 45/9 = 5, median = 5, modus = 5."},
+ {b:14, en:true, q:"The average height of 20 students is 155 cm. When a new student joins, the average becomes 156 cm. How tall is the new student?", o:["156 cm","166 cm","170 cm","176 cm","180 cm"], a:3, p:"21 × 156 − 20 × 155 = 3.276 − 3.100 = 176 cm."},
+ {b:14, q:"Ragam (varians) data 2, 4, 6, 8, 10 adalah …", o:["4","6","8","10","40"], a:2, p:"Rata-rata 6. (16 + 4 + 0 + 4 + 16)/5 = 8."},
+ {b:15, q:"Tiga koin dilempar bersamaan. Peluang muncul tepat dua gambar adalah …", o:["1/8","1/4","3/8","1/2","5/8"], a:2, p:"GGA, GAG, AGG → 3 dari 8."},
+ {b:15, en:true, q:"A committee of 3 people is chosen from 5 men and 4 women. How many committees contain exactly 2 women?", o:["20","24","30","40","84"], a:2, p:"C(4, 2) × C(5, 1) = 6 × 5 = 30."},
+ {b:15, q:"Satu kartu diambil dari 52 kartu bridge. Peluang terambil kartu As atau kartu hati adalah …", o:["1/52","17/52","4/13","1/4","1/13"], a:2, p:"4 + 13 − 1 (As hati dihitung sekali) = 16 → 16/52 = 4/13."},
+ {b:15, q:"Banyak bilangan 4 angka berbeda yang dapat disusun dari angka 0–9 (angka pertama bukan 0) adalah …", o:["3.024","4.536","5.040","6.561","9.000"], a:1, p:"9 × 9 × 8 × 7 = 4.536."},
+ {b:15, q:"Banyak himpunan A yang memenuhi {a} ⊆ A ⊂ {a, b, c, d} (A tidak sama dengan {a, b, c, d}) adalah …", o:["4","6","7","8","15"], a:2, p:"A pasti memuat a; b, c, d boleh ada/tidak → 2³ = 8, dikurangi A = {a, b, c, d} → 7."}
+]}
+];
+
+</script>
+<script>
+/* Acak urutan pilihan secara tetap (seeded) agar kunci tersebar merata dan sama setiap dibuka */
+(function(){
+  function rng(s){return function(){s=(s*1103515245+12345)%2147483648;return s/2147483648;};}
+  var n=16;
+  function mix(list){list.forEach(function(x){var r=rng(n+=11),idx=[0,1,2,3,4];
+    for(var i=4;i>0;i--){var j=Math.floor(r()*(i+1));var t=idx[i];idx[i]=idx[j];idx[j]=t;}
+    x.o=idx.map(function(i){return x.o[i];});x.a=idx.indexOf(x.a);});}
+  window.BAB.forEach(function(b){mix(b.soal);});
+  window.SIM.forEach(function(s){mix(s.soal);});
+})();
+
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const KEY='pradita.mtk.v1';let st={best:{},hist:[]};
+try{const r=localStorage.getItem(KEY);if(r)st=Object.assign(st,JSON.parse(r));}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+const pad=n=>String(n).padStart(2,'0'),L='ABCDE';
+const mx=s=>String(s).replace(/⟦([^⟧]+)⟧/g,(m,b)=>{const rows=b.split(';').map(r=>r.split(','));return `<span class="mx" style="grid-template-columns:repeat(${rows[0].length},auto)">${rows.flat().map(c=>`<span>${c.trim()}</span>`).join('')}</span>`;});
+const tgl=()=>new Date().toLocaleDateString('id-ID',{day:'numeric',month:'short'});
+
+/* ---------- Peta bab ---------- */
+function dial(v){const r=26,c=2*Math.PI*r,f=v==null?0:v/100;return `<svg class="dial" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--co2)" stroke-width="7"/><circle cx="32" cy="32" r="${r}" fill="none" stroke="${v>=80?'var(--ok)':'var(--co)'}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${c*f} ${c}" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">${v==null?'—':v}</text></svg>`;}
+function renderHome(){
+  $('#babGrid').innerHTML=BAB.map(b=>{const v=st.best[b.id];return `<a class="card gauge" href="#bab-${b.id}">${dial(v)}<div><span class="small mut">Bab ${b.id}</span><h3>${b.nama}</h3><span class="lvl ${/SMA/.test(b.lvl)&&!/SMP/.test(b.lvl)?'sma':''}">${b.lvl}</span></div></a>`}).join('');
+  const vals=Object.values(st.best);$('#sBab').textContent=vals.filter(v=>v>=80).length+'/15';
+  $('#sAvg').textContent=vals.length?Math.round(vals.reduce((a,b)=>a+b,0)/vals.length)+'%':'—';
+  const sim=st.hist.filter(h=>h.t==='sim').slice(-1)[0];$('#sSim').textContent=sim?sim.s+'%':'—';
+}
+
+/* ---------- Bab ---------- */
+let curBab=1;
+function renderBab(id){
+  curBab=id;const b=BAB.find(x=>x.id===id);
+  $('#babInfo').innerHTML=`<div class="bhead"><div><span class="small mut">Bab ${b.id} dari 15 · ${b.lvl}</span><h2>${b.nama}</h2></div>
+    <div class="bnav">${id>1?`<a class="btn" href="#bab-${id-1}">← Bab ${id-1}</a>`:''}${id<15?`<a class="btn" href="#bab-${id+1}">Bab ${id+1} →</a>`:''}</div></div>
+    <div class="card"><div class="mat"><div><h4>Konsep kunci</h4><ul>${b.k.map(x=>`<li>${mx(x)}</li>`).join('')}</ul></div>
+    <div><h4>Rumus penting</h4><div class="rumus">${b.r.map(x=>`<div>${mx(x)}</div>`).join('')}</div></div></div>
+    <div class="trap"><b>Jebakan & trik:</b> ${b.j}</div>
+    <div class="modes"><button class="btn pri" data-go="lat" type="button">Latihan 10 soal (pembahasan langsung)</button><button class="btn acc" data-go="uji" type="button">Uji bab · 20 menit</button>${st.best[id]!=null?`<span class="small mut" style="align-self:center">Nilai terbaik: ${st.best[id]}%</span>`:''}</div></div>`;
+  $('#babQuiz').innerHTML='';
+}
+$('#babInfo').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g)return;const b=BAB.find(x=>x.id===curBab);
+  start({el:'#babQuiz',title:'Bab '+b.id+' · '+b.nama,soal:b.soal.map(q=>Object.assign({b:b.id},q)),mode:g.dataset.go==='lat'?'lat':'to',min:20,kind:'bab',id:b.id});
+  $('#babQuiz').scrollIntoView({behavior:'smooth'});});
+
+/* ---------- Simulasi ---------- */
+function renderSimPick(){
+  const cards=SIM.map((s,i)=>({t:s.nama,d:'Paket tetap 40 soal campuran semua bab, '+s.soal.filter(q=>q.en).length+' soal berbahasa Inggris.',k:'s'+i}));
+  cards.push({t:'Simulasi acak',d:'40 soal diambil acak dari bank 150 soal latihan bab. Berbeda setiap kali.',k:'r'});
+  $('#simCards').innerHTML=cards.map(c=>`<div class="card"><h3>${c.t}</h3><p class="mut small">${c.d}</p><button class="btn pri" data-sim="${c.k}" type="button">Mulai · 90 menit</button></div>`).join('');
+  const h=st.hist.slice(-10).reverse();
+  $('#hist').innerHTML=h.length?`<div class="bars">${h.map(x=>`<div class="bar"><span>${x.n} <span class="mut">${x.d}</span></span><div class="tr"><i style="width:${x.s}%;background:${x.s>=80?'var(--ok)':'var(--co)'}"></i></div><span>${x.s}%</span></div>`).join('')}</div>`:'<p class="mut">Belum ada riwayat. Nilai uji bab dan simulasi akan muncul di sini.</p>';
+}
+$('#simCards').addEventListener('click',e=>{const b=e.target.closest('[data-sim]');if(!b)return;const k=b.dataset.sim;let soal,nama;
+  if(k==='r'){const pool=BAB.flatMap(x=>x.soal.map(q=>Object.assign({b:x.id},q)));for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}soal=pool.slice(0,40).sort((a,b)=>a.b-b.b);nama='Simulasi acak';}
+  else{const s=SIM[+k.slice(1)];soal=s.soal;nama=s.nama;}
+  $('#simPick').classList.add('hide');start({el:'#simQuiz',title:nama,soal,mode:'to',min:90,kind:'sim'});window.scrollTo(0,0);});
+
+/* ---------- Mesin ujian ---------- */
+let T=null,tick=null;
+function start(o){clearInterval(tick);T=Object.assign(o,{ans:o.soal.map(()=>null),rag:o.soal.map(()=>false),cur:0,end:Date.now()+o.min*60000,done:false});if(o.mode==='to')tick=setInterval(upd,1000);draw();}
+function upd(){const el=$('#timer');if(!T||T.done||!el)return;const ms=T.end-Date.now();if(ms<=0){finish(true);return;}el.textContent=pad(Math.floor(ms/60000))+':'+pad(Math.floor(ms%60000/1000));el.classList.toggle('low',ms<5*60000);}
+const babName=id=>{const b=BAB.find(x=>x.id===id);return b?b.nama:'';};
+function draw(){
+  const q=T.soal[T.cur],i=T.cur,a=T.ans[i],lat=T.mode==='lat',show=lat&&a!==null,n=T.soal.length;
+  $(T.el).innerHTML=`<div class="cbar"><div><h2 style="font-size:30px">${T.title}</h2><span class="small mut">${lat?'Mode latihan':'Mode ujian'} · ${T.ans.filter(x=>x!==null).length}/${n} terjawab</span></div>
+    ${lat?'':'<div class="timer" id="timer">--:--</div>'}<button class="btn pri" data-act="sub" type="button">${lat?'Selesai':'Kumpulkan'}</button></div>
+  <div class="cbt"><div class="card">
+    <div class="qtopic">Soal ${i+1} dari ${n}${T.kind==='sim'?' · Bab '+q.b+' '+babName(q.b):''}${q.en?' · English':''}</div>
+    <div class="qtxt">${mx(q.q)}</div>
+    ${q.o.map((o,j)=>{let c=a===j?'sel':'';if(show){c=j===q.a?'right':a===j?'wrong':'';}return `<button class="choice ${c}" data-c="${j}" type="button" ${show?'disabled':''}><b>${L[j]}</b><span>${mx(o)}</span></button>`}).join('')}
+    ${lat?'':`<div class="sure"><label><input type="radio" name="yr" value="y" ${!T.rag[i]?'checked':''}> Saya Yakin</label><label><input type="radio" name="yr" value="r" ${T.rag[i]?'checked':''}> Saya Ragu</label></div>`}
+    ${show?`<div class="expl"><b>${a===q.a?'Benar!':'Belum tepat. Jawaban '+L[q.a]+'.'}</b> ${mx(q.p)}</div>`:''}
+    <div style="display:flex;justify-content:space-between;gap:10px;margin-top:14px"><button class="btn" data-act="prev" type="button" ${i===0?'disabled':''}>← Sebelumnya</button><button class="btn pri" data-act="next" type="button" ${i===n-1?'disabled':''}>Berikutnya →</button></div>
+  </div><aside class="card"><h3 style="font-size:20px">Nomor soal</h3>
+    <div class="legend">${lat?'<span><i style="background:var(--ok)"></i>Benar</span><span><i style="background:var(--acc)"></i>Salah</span>':'<span><i style="background:var(--co)"></i>Yakin</span><span><i style="background:var(--rg)"></i>Ragu</span>'}<span><i style="border:1.5px solid var(--line)"></i>Kosong</span></div>
+    <div class="navq">${T.soal.map((s,j)=>{let c='';if(T.ans[j]!==null)c=lat?(T.ans[j]===s.a?'ok':'no'):(T.rag[j]?'rag':'ans');return `<button type="button" data-n="${j}" class="${c} ${j===i?'cur':''}">${j+1}</button>`}).join('')}</div>
+    <button class="btn" data-act="quit" type="button" style="margin-top:14px;width:100%">Batalkan</button></aside></div>`;
+  if(!lat)upd();
+}
+function onClick(e){
+  if(!T||T.done||!e.target.closest(T.el))return;const t=e.target;
+  const c=t.closest('[data-c]');if(c&&!c.disabled){T.ans[T.cur]=+c.dataset.c;draw();return;}
+  const n=t.closest('[data-n]');if(n){T.cur=+n.dataset.n;draw();top();return;}
+  const act=t.closest('[data-act]');if(!act)return;const A=act.dataset.act;
+  if(A==='prev'&&T.cur>0){T.cur--;draw();top();}
+  if(A==='next'&&T.cur<T.soal.length-1){T.cur++;draw();top();}
+  if(A==='sub'){const k=T.ans.filter(x=>x===null).length,r=T.rag.filter((x,j)=>x&&T.ans[j]!==null).length;
+    ask(T.mode==='lat'?'Selesaikan latihan?':'Kumpulkan jawaban?',`${k} soal masih kosong${T.mode==='lat'?'':' dan '+r+' ditandai ragu'}. Jawaban tidak bisa diubah setelah ini.`,'Kumpulkan',()=>finish(false));}
+  if(A==='quit')ask('Batalkan?','Jawaban yang sudah diisi akan hilang.','Ya, batalkan',()=>{clearInterval(tick);const el=T.el;T=null;$(el).innerHTML='';if(el==='#simQuiz')$('#simPick').classList.remove('hide');});
+}
+function top(){const el=$(T.el+' .cbt');if(el&&el.getBoundingClientRect().top<0)el.scrollIntoView();}
+document.addEventListener('click',onClick);
+document.addEventListener('change',e=>{if(T&&e.target.name==='yr'){T.rag[T.cur]=e.target.value==='r';draw();}});
+let cb=null;function ask(t,p,y,f){$('#dlgT').textContent=t;$('#dlgP').textContent=p;$('#dlgYes').textContent=y;cb=f;$('#dlg').classList.remove('hide');$('#dlgYes').focus();}
+$('#dlgNo').addEventListener('click',()=>$('#dlg').classList.add('hide'));
+$('#dlgYes').addEventListener('click',()=>{$('#dlg').classList.add('hide');if(cb)cb();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#dlg').classList.add('hide');});
+function finish(auto){
+  clearInterval(tick);T.done=true;const arr=T.soal,benar=arr.filter((q,j)=>T.ans[j]===q.a).length,s=Math.round(benar/arr.length*100);
+  if(T.kind==='bab'){st.best[T.id]=Math.max(st.best[T.id]||0,s);}
+  st.hist.push({t:T.kind,n:T.title,s,d:tgl()});save();
+  const by={};arr.forEach((q,j)=>{by[q.b]=by[q.b]||[0,0];by[q.b][1]++;if(T.ans[j]===q.a)by[q.b][0]++;});
+  const weak=Object.entries(by).filter(([k,v])=>v[0]<v[1]).sort((x,y)=>x[1][0]/x[1][1]-y[1][0]/y[1][1]);
+  const msg=s>=85?'Luar biasa, pertahankan!':s>=80?'Target 80% tercapai.':s>=60?'Lumayan. Pelajari pembahasan soal yang salah lalu ulangi.':'Baca ulang ringkasan materi dan kerjakan latihan dulu.';
+  $(T.el).innerHTML=`<div class="card"><div class="score"><div class="big">${s}%</div><div><h2 style="font-size:30px">${T.title} — ${benar} benar dari ${arr.length}</h2><p class="mut">${auto?'Waktu habis, jawaban otomatis dikumpulkan. ':''}${msg}</p></div></div>
+    ${T.kind==='sim'&&weak.length?`<h3 style="margin-top:14px">Bab yang perlu diulang</h3><div class="bars">${weak.slice(0,8).map(([k,v])=>`<div class="bar"><a href="#bab-${k}">Bab ${k} · ${babName(+k)}</a><div class="tr"><i style="width:${v[0]/v[1]*100}%"></i></div><span>${v[0]}/${v[1]}</span></div>`).join('')}</div>`:''}
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:16px;align-items:center">${T.kind==='sim'?'<button class="btn pri" data-r="back" type="button">Pilih simulasi lain</button>':`<button class="btn pri" data-r="again" type="button">Ulangi bab ini</button>${T.id<15?`<a class="btn" href="#bab-${T.id+1}">Lanjut bab ${T.id+1} →</a>`:''}`}
+    <label style="display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer"><input type="checkbox" id="onlyW" style="width:20px;height:20px"> Tampilkan yang salah saja</label></div></div>
+    <div class="card" style="margin-top:16px" id="rev"></div>`;
+  const R=T;const rev=()=>{const ow=$('#onlyW').checked;$('#rev').innerHTML='<h3>Pembahasan</h3>'+arr.map((q,j)=>{const a=R.ans[j],ok=a===q.a;if(ow&&ok)return'';
+    return `<div class="ritem"><div class="small mut">Soal ${j+1}${R.kind==='sim'?' · Bab '+q.b+' '+babName(q.b):''}</div><div>${mx(q.q)}</div>
+    <div style="font-weight:700;color:${ok?'var(--ok)':'var(--acc)'}">${ok?'✓ Benar':'✗ '+(a===null?'Kosong':'Jawabanmu '+L[a]+'. '+mx(q.o[a]))} · Kunci ${L[q.a]}. ${mx(q.o[q.a])}</div><div class="expl">${mx(q.p)}</div></div>`}).join('');};
+  rev();$('#onlyW').addEventListener('change',rev);
+  const bk=$(R.el+' [data-r]');if(bk)bk.addEventListener('click',()=>{if(bk.dataset.r==='back'){$(R.el).innerHTML='';$('#simPick').classList.remove('hide');renderSimPick();}else start(Object.assign({},R,{done:false}));});
+  $(R.el).scrollIntoView();
+}
+
+/* ---------- Routing ---------- */
+function route(){
+  const h=location.hash.slice(1);let v='beranda',id=null;
+  const m=h.match(/^bab-(\d+)$/);if(m&&+m[1]>=1&&+m[1]<=15){v='bab';id=+m[1];}else if(h==='simulasi')v='simulasi';
+  if(T&&!T.done&&T.mode==='to'&&!(v==='simulasi'&&T.kind==='sim')&&!(v==='bab'&&T.kind==='bab'&&id===T.id)){/* tinggalkan ujian */clearInterval(tick);T=null;$('#simQuiz').innerHTML='';$('#simPick').classList.remove('hide');}
+  ['beranda','bab','simulasi'].forEach(x=>$('#v-'+x).classList.toggle('hide',x!==v));
+  $$('#nav a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+  if(v==='beranda')renderHome();
+  if(v==='bab'&&!(T&&T.kind==='bab'&&T.id===id&&!T.done)){renderBab(id);$('#nav a[data-v=bab]').setAttribute('href','#bab-'+id);}
+  if(v==='simulasi'&&!(T&&T.kind==='sim'))renderSimPick();
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>
